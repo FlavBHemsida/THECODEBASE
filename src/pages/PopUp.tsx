@@ -77,6 +77,7 @@ const PopUp = () => {
     { name: 'Limhamn Hamnfestivalen', date: '23–26 juli',       monthIdx: 6, firstDay: 23, place: 'Limhamn',              secret: false, url: 'https://www.kokkolit.se/hamnfestivalen-pa-limhamn-23-26-juli-2026' },
     { name: 'Kristianstaddagarna', date: '30 juli – 1 augusti', monthIdx: 6, firstDay: 30, place: 'Kristianstad',         secret: false, url: 'https://www.kristianstadstadsfestival.com/' },
     { name: 'Reggaefestival',       date: '31 juli – 1 augusti', monthIdx: 6, firstDay: 31, place: 'Uppsala',             secret: false, url: 'https://uppsalareggaefestival.com/' },
+    { name: 'Malmö Festivalen',     date: '7–14 augusti',       monthIdx: 7, firstDay: 7,  place: 'Malmö',                secret: false, url: 'https://www.malmofestivalen.se/' },
     { name: 'Streetfoodfestivalen', date: '27–30 augusti',      monthIdx: 7, firstDay: 27, place: 'Göteborg',             secret: false, url: 'https://streetfoodfestivalen.se/goteborg/' },
     { name: 'NGBG Festival',        date: '4–6 september',      monthIdx: 8, firstDay: 4,  place: 'Malmö',                secret: false, url: 'https://gatufest.se/' },
     { name: 'Helsingborg Foodtruckfestival', date: '10–12 september', monthIdx: 8, firstDay: 10, place: 'Helsingborg',   secret: false, url: 'https://hbgcity.se/evenemang/foodtruck-festival/' },
