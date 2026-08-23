@@ -22,6 +22,7 @@ import Cateringpaket from "./pages/Cateringpaket.tsx";
 import Grill from "./pages/Grill.tsx";
 import Foodtruck from "./pages/Foodtruck.tsx";
 import PopUp from "./pages/PopUp.tsx";
+import OmFlavorboss from "./pages/OmFlavorboss.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -72,6 +73,7 @@ const App = () => (
             <Route path="/grill" element={<Grill />} />
             <Route path="/foodtruck" element={<Foodtruck />} />
             <Route path="/pop-up" element={<PopUp />} />
+            <Route path="/omFlavorboss" element={<OmFlavorboss />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <ConditionalFooter />

@@ -17,6 +17,10 @@ const navItems = [
   { path: '/faq', sv: 'FAQ', en: 'FAQ' },
 ];
 
+// Routes with no hero behind the navbar — the transparent top state would expose
+// the cream page background, so keep the solid bar at every scroll position.
+const ALWAYS_SOLID_ROUTES = ['/omflavorboss'];
+
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,6 +37,8 @@ const Navbar = () => {
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const solid = scrolled || ALWAYS_SOLID_ROUTES.includes(location.pathname.toLowerCase());
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
@@ -55,7 +61,7 @@ const Navbar = () => {
       <a href="#main-content" className="skip-to-content">{t('Hoppa till innehåll', 'Skip to content')}</a>
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 h-[72px] flex items-center ${
-          scrolled ? 'bg-surface-dark shadow-lg' : 'bg-transparent'
+          solid ? 'bg-surface-dark shadow-lg' : 'bg-transparent'
         } ${hidden ? 'opacity-0 pointer-events-none -translate-y-full' : 'opacity-100 translate-y-0'}`}
         aria-label={t('Huvudnavigering', 'Main navigation')}
       >
