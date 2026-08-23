@@ -16,28 +16,28 @@ const TikTokIcon = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
-import linePattern from '@/assets/foodtruck-line-pattern.png';
+import linePattern from '@/assets/foodtruck-line-pattern.webp';
 import leaf1 from '@/assets/bananblad-1.png';
 import leaf2 from '@/assets/bananblad-2.png';
 import leaf3 from '@/assets/bananblad-3.png';
 
-import foodtruck1 from '@/assets/foodtruck-1.jpg';
-import foodtruck2 from '@/assets/foodtruck-2.jpg';
-import foodtruck3 from '@/assets/foodtruck-3.jpg';
+import foodtruck1 from '@/assets/foodtruck-1.webp';
+import foodtruck2 from '@/assets/foodtruck-2.webp';
+import foodtruck3 from '@/assets/foodtruck-3.webp';
 
 // Same half-set of "Vårt Äventyr" journey patterns used on the Grill page
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
 import patternZigzag from '@/assets/journey/pattern-zigzag.png';
-import patternMask from '@/assets/journey/pattern-mask.png';
+import patternMask from '@/assets/journey/pattern-mask.webp';
 import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternDancer from '@/assets/journey/pattern-dancer.png';
-import patternWave1 from '@/assets/journey/pattern-wave1.png';
-import patternNote from '@/assets/journey/pattern-note.png';
+import patternDancer from '@/assets/journey/pattern-dancer.webp';
+import patternWave1 from '@/assets/journey/pattern-wave1.webp';
+import patternNote from '@/assets/journey/pattern-note.webp';
 import patternTribal from '@/assets/journey/pattern-tribal.png';
-import patternHut from '@/assets/journey/pattern-hut.png';
+import patternHut from '@/assets/journey/pattern-hut.webp';
 import patternSun from '@/assets/journey/pattern-sun.png';
-import patternPalm3 from '@/assets/journey/pattern-palm3.png';
+import patternPalm3 from '@/assets/journey/pattern-palm3.webp';
 import TrustQuotes from '@/components/TrustQuotes';
 
 const journeyIcons = [

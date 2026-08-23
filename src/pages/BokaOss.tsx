@@ -8,8 +8,8 @@ import SectionDivider from '@/components/SectionDivider';
 import { Mail, Phone, MapPin, Info, Route } from 'lucide-react';
 import { Check } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import heroBooking from '@/assets/hero-booking.jpg';
-import turkosDividerPattern from '@/assets/pattern-turkos-divider.png';
+import heroBooking from '@/assets/hero-booking.webp';
+import turkosDividerPattern from '@/assets/pattern-turkos-divider.webp';
 import TrustQuotes from '@/components/TrustQuotes';
 
 const fadeUp = {

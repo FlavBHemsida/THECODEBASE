@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Instagram, Facebook } from 'lucide-react';
-import logoImg from '@/assets/logo-cutout.png';
+import logoImg from '@/assets/logo-cutout.webp';
 import bananaPlant from '@/assets/popup-banana-plant.webp';
 
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
 import patternZigzag from '@/assets/journey/pattern-zigzag.png';
-import patternMask from '@/assets/journey/pattern-mask.png';
+import patternMask from '@/assets/journey/pattern-mask.webp';
 import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternDancer from '@/assets/journey/pattern-dancer.png';
-import patternWave1 from '@/assets/journey/pattern-wave1.png';
-import patternNote from '@/assets/journey/pattern-note.png';
+import patternDancer from '@/assets/journey/pattern-dancer.webp';
+import patternWave1 from '@/assets/journey/pattern-wave1.webp';
+import patternNote from '@/assets/journey/pattern-note.webp';
 import patternSun from '@/assets/journey/pattern-sun.png';
-import patternPalm3 from '@/assets/journey/pattern-palm3.png';
+import patternPalm3 from '@/assets/journey/pattern-palm3.webp';
 
 const floatingIcons = [
   { src: patternPalm, size: 70, x: '4%', y: '8%', delay: 0 },

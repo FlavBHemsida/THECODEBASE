@@ -4,20 +4,20 @@ import { ExternalLink, Instagram, Facebook, Linkedin, CalendarHeart, ChevronLeft
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import patternWhite from '@/assets/pattern-white.png';
-import patternOrange from '@/assets/pattern-orange.png';
-import patternGreen from '@/assets/pattern-green.png';
+import patternOrange from '@/assets/pattern-orange.webp';
+import patternGreen from '@/assets/pattern-green.webp';
 import TimelineTransition from './TimelineTransition';
 
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternMask from '@/assets/journey/pattern-mask.png';
+import patternMask from '@/assets/journey/pattern-mask.webp';
 import patternTribal from '@/assets/journey/pattern-tribal.png';
 import patternZigzag from '@/assets/journey/pattern-zigzag.png';
 import patternSun from '@/assets/journey/pattern-sun.png';
-import patternDancer from '@/assets/journey/pattern-dancer.png';
-import patternWave1 from '@/assets/journey/pattern-wave1.png';
-import patternNote from '@/assets/journey/pattern-note.png';
-import patternHut from '@/assets/journey/pattern-hut.png';
+import patternDancer from '@/assets/journey/pattern-dancer.webp';
+import patternWave1 from '@/assets/journey/pattern-wave1.webp';
+import patternNote from '@/assets/journey/pattern-note.webp';
+import patternHut from '@/assets/journey/pattern-hut.webp';
 
 interface SourceItem {
   url: string;

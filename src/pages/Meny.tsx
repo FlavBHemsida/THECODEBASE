@@ -14,45 +14,45 @@ import { cateringSections } from '@/data/cateringMenuStructured';
 import { movedCateringSectionIds } from '@/components/CateringExtras';
 import journeyPalm from '@/assets/journey/pattern-palm.png';
 import journeyBurst from '@/assets/journey/pattern-burst.png';
-import journeyMask from '@/assets/journey/pattern-mask.png';
+import journeyMask from '@/assets/journey/pattern-mask.webp';
 import journeyTribal from '@/assets/journey/pattern-tribal.png';
 import journeyZigzag from '@/assets/journey/pattern-zigzag.png';
 import journeySun from '@/assets/journey/pattern-sun.png';
-import journeyDancer from '@/assets/journey/pattern-dancer.png';
-import journeyWave1 from '@/assets/journey/pattern-wave1.png';
-import journeyNote from '@/assets/journey/pattern-note.png';
-import journeyHut from '@/assets/journey/pattern-hut.png';
+import journeyDancer from '@/assets/journey/pattern-dancer.webp';
+import journeyWave1 from '@/assets/journey/pattern-wave1.webp';
+import journeyNote from '@/assets/journey/pattern-note.webp';
+import journeyHut from '@/assets/journey/pattern-hut.webp';
 import patternWhiteImg from '@/assets/pattern-white.png';
-import patternOrangeImg from '@/assets/pattern-orange.png';
-import patternGreenImg from '@/assets/pattern-green.png';
-import menuFlavorBoxImg from '@/assets/menu-flavor-box.jpg';
-import menuSamosaBoxImg from '@/assets/menu-samosa-box.jpg';
+import patternOrangeImg from '@/assets/pattern-orange.webp';
+import patternGreenImg from '@/assets/pattern-green.webp';
+import menuFlavorBoxImg from '@/assets/menu-flavor-box.webp';
+import menuSamosaBoxImg from '@/assets/menu-samosa-box.webp';
 import menuSweetFlavorsDeluxeAsset from '@/assets/menu-sweet-flavors-deluxe.webp';
-import menuCarousel1 from '@/assets/menu-carousel-1.jpg';
-import menuCarousel2 from '@/assets/menu-carousel-2.jpg';
-import menuCarousel3 from '@/assets/menu-carousel-3.jpg';
-import menuCarousel4 from '@/assets/menu-carousel-4.jpg';
+import menuCarousel1 from '@/assets/menu-carousel-1.webp';
+import menuCarousel2 from '@/assets/menu-carousel-2.webp';
+import menuCarousel3 from '@/assets/menu-carousel-3.webp';
+import menuCarousel4 from '@/assets/menu-carousel-4.webp';
 import cateringHeroMobileAsset from '@/assets/catering-hero-mobile-v2.webp';
-import menuCarousel5 from '@/assets/menu-carousel-5.jpg';
-import menuCarousel6 from '@/assets/menu-carousel-6.jpg';
-import menuCarousel7 from '@/assets/menu-carousel-7.jpg';
+import menuCarousel5 from '@/assets/menu-carousel-5.webp';
+import menuCarousel6 from '@/assets/menu-carousel-6.webp';
+import menuCarousel7 from '@/assets/menu-carousel-7.webp';
 import cateringHeroLeftAsset from '@/assets/catering-hero-left.webp';
 import cateringHeroMiddleAsset from '@/assets/catering-hero-middle.webp';
 import cateringHeroRightAsset from '@/assets/catering-hero-right.webp';
-import grillWingsFire from '@/assets/grill-wings-fire.jpg';
+import grillWingsFire from '@/assets/grill-wings-fire.webp';
 import cateringNavBuffeAsset from '@/assets/catering-nav-buffe.webp';
-import cateringNavBulk from '@/assets/catering-nav-bulk.png';
+import cateringNavBulk from '@/assets/catering-nav-bulk.webp';
 import cateringNavPaketAsset from '@/assets/catering-nav-paket.webp';
 import cateringNavUpplevelserAsset from '@/assets/catering-nav-upplevelser-v2.webp';
 import cateringNavStaffAsset from '@/assets/catering-nav-staff-v2.webp';
 import cateringNavEntertainmentAsset from '@/assets/catering-nav-entertainment.webp';
 import cateringNavDecorationAsset from '@/assets/catering-nav-decoration-v2.webp';
-import cateringCardFlavorbox from '@/assets/catering-card-flavorbox.png';
-import cateringCardSnackbox from '@/assets/catering-card-snackbox.png';
-import cateringCardJerkbox from '@/assets/catering-card-jerkbox.png';
+import cateringCardFlavorbox from '@/assets/catering-card-flavorbox.webp';
+import cateringCardSnackbox from '@/assets/catering-card-snackbox.webp';
+import cateringCardJerkbox from '@/assets/catering-card-jerkbox.webp';
 import cateringSamosaMikatéSnackAsset from '@/assets/catering-samosa-mikate-snack.webp';
 import cateringCardSamosaPackAsset from '@/assets/catering-card-samosa-pack.webp';
-import jerkWrapIcon from '@/assets/jerk-wrap-icon.png';
+import jerkWrapIcon from '@/assets/jerk-wrap-icon.webp';
 import snackBoxBrochure from '@/assets/snack-box-brochure.pdf.asset.json';
 import cateringSnackboxCornAsset from '@/assets/catering-snackbox-corn.png.asset.json';
 import cateringMikatéPackAsset from '@/assets/catering-mikate-pack.webp';
@@ -76,11 +76,11 @@ const CARD_IMAGE_BY_ID: Record<string, string> = {
 
 // Per-image zoom to crop transparent/empty edges baked into the asset
 const CARD_IMAGE_SCALE: Record<string, string> = {};
-import grillExtra1 from '@/assets/grill-extra-1.jpg';
-import grillExtra2 from '@/assets/grill-extra-2.jpg';
-import grillExtra3 from '@/assets/grill-extra-3.jpg';
-import grillExtra4 from '@/assets/grill-extra-4.jpg';
-import grillExtra5 from '@/assets/grill-extra-5.jpg';
+import grillExtra1 from '@/assets/grill-extra-1.webp';
+import grillExtra2 from '@/assets/grill-extra-2.webp';
+import grillExtra3 from '@/assets/grill-extra-3.webp';
+import grillExtra4 from '@/assets/grill-extra-4.webp';
+import grillExtra5 from '@/assets/grill-extra-5.webp';
 
 const hungerCarouselImages = [
   menuCarousel3, menuCarousel4,
@@ -144,21 +144,21 @@ const MIN_ORDER_VALUE = 4500;
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
 import patternZigzag from '@/assets/journey/pattern-zigzag.png';
-import patternMask from '@/assets/journey/pattern-mask.png';
+import patternMask from '@/assets/journey/pattern-mask.webp';
 import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternDancer from '@/assets/journey/pattern-dancer.png';
-import patternWave1 from '@/assets/journey/pattern-wave1.png';
+import patternDancer from '@/assets/journey/pattern-dancer.webp';
+import patternWave1 from '@/assets/journey/pattern-wave1.webp';
 import patternWave2 from '@/assets/journey/pattern-wave2.png';
-import patternNote from '@/assets/journey/pattern-note.png';
-import patternMusic from '@/assets/journey/pattern-music.png';
-import patternDancer2 from '@/assets/journey/pattern-dancer2.png';
+import patternNote from '@/assets/journey/pattern-note.webp';
+import patternMusic from '@/assets/journey/pattern-music.webp';
+import patternDancer2 from '@/assets/journey/pattern-dancer2.webp';
 import patternDancer3 from '@/assets/journey/pattern-dancer3.png';
 import patternPalm2 from '@/assets/journey/pattern-palm2.png';
 import patternTribal from '@/assets/journey/pattern-tribal.png';
 import patternZigzag2 from '@/assets/journey/pattern-zigzag2.png';
-import patternPalm3 from '@/assets/journey/pattern-palm3.png';
+import patternPalm3 from '@/assets/journey/pattern-palm3.webp';
 import patternPalm4 from '@/assets/journey/pattern-palm4.png';
-import patternHut from '@/assets/journey/pattern-hut.png';
+import patternHut from '@/assets/journey/pattern-hut.webp';
 import patternFace from '@/assets/journey/pattern-face.png';
 import patternPalm5 from '@/assets/journey/pattern-palm5.png';
 import patternSun from '@/assets/journey/pattern-sun.png';
@@ -711,24 +711,24 @@ const Meny = () => {
   // Helhetsupplevelse page). Per-item overrides take precedence; otherwise
   // a section-level default brochure is used.
   const BROCHURE_BY_SECTION: Record<string, { url: string; name: string } | undefined> = {
-    boxes: { url: '/sources/03_FB_CateringBuffeupplevelseA5_Q1_2026_1.png', name: 'Flavor-Boss-Catering-Buffe.png' },
-    bulk: { url: '/sources/ta_med_dig_flavorn_hem.png', name: 'Flavor-Boss-Take-Home.png' },
-    packages: { url: '/sources/05_FB_LightCateringExp_A5_1.png', name: 'Flavor-Boss-Light-Catering.png' },
-    decoration: { url: '/sources/Dekorations_upplevelse.png', name: 'Flavor-Boss-Dekoration.png' },
-    entertainment: { url: '/sources/dj_paket.png', name: 'Flavor-Boss-DJ-Paket.png' },
-    experiences: { url: '/sources/05_FB_LightCateringExp_A5_1.png', name: 'Flavor-Boss-Light-Catering.png' },
-    snacks: { url: '/sources/add_something_sweet.png', name: 'Flavor-Boss-Sweet-Mikaté.png' },
+    boxes: { url: '/sources/03_FB_CateringBuffeupplevelseA5_Q1_2026_1.webp', name: 'Flavor-Boss-Catering-Buffe.png' },
+    bulk: { url: '/sources/ta_med_dig_flavorn_hem.webp', name: 'Flavor-Boss-Take-Home.png' },
+    packages: { url: '/sources/05_FB_LightCateringExp_A5_1.webp', name: 'Flavor-Boss-Light-Catering.png' },
+    decoration: { url: '/sources/Dekorations_upplevelse.webp', name: 'Flavor-Boss-Dekoration.png' },
+    entertainment: { url: '/sources/dj_paket.webp', name: 'Flavor-Boss-DJ-Paket.png' },
+    experiences: { url: '/sources/05_FB_LightCateringExp_A5_1.webp', name: 'Flavor-Boss-Light-Catering.png' },
+    snacks: { url: '/sources/add_something_sweet.webp', name: 'Flavor-Boss-Sweet-Mikaté.png' },
   };
   const BROCHURE_BY_ITEM: Record<string, { url: string; name: string }> = {
-    flavorbox: { url: '/sources/Flavor_box.png', name: 'Flavor-Boss-Flavor-Box.png' },
+    flavorbox: { url: '/sources/Flavor_box.webp', name: 'Flavor-Boss-Flavor-Box.png' },
     snack_box: { url: snackBoxBrochure.url, name: 'Flavor-Boss-Snack-Box.pdf' },
     snack_box_with_corn: { url: snackBoxBrochure.url, name: 'Flavor-Boss-Snack-Box.pdf' },
-    sweet_flavors_mikate: { url: '/sources/add_something_sweet.png', name: 'Flavor-Boss-Sweet-Mikaté.png' },
-    samosa_mikate_snack: { url: '/sources/samosa-mikate-brochure.png', name: 'Flavor-Boss-Samosa-Mikaté.png' },
-    samosa_pack: { url: '/sources/samosa-mikate-brochure.png', name: 'Flavor-Boss-Samosa-Mikaté.png' },
-    food_truck_base: { url: '/sources/food_truck_upplevelse.png', name: 'Flavor-Boss-Foodtruck.png' },
-    grill_experience_base: { url: '/sources/grillupplevelse.png', name: 'Flavor-Boss-Grill.png' },
-    flavor_booze_truck_base: { url: '/sources/09_FB_FlavorBoozeTruck_A5_Q1_2026_1.png', name: 'Flavor-Boss-Booze-Truck.png' },
+    sweet_flavors_mikate: { url: '/sources/add_something_sweet.webp', name: 'Flavor-Boss-Sweet-Mikaté.png' },
+    samosa_mikate_snack: { url: '/sources/samosa-mikate-brochure.webp', name: 'Flavor-Boss-Samosa-Mikaté.png' },
+    samosa_pack: { url: '/sources/samosa-mikate-brochure.webp', name: 'Flavor-Boss-Samosa-Mikaté.png' },
+    food_truck_base: { url: '/sources/food_truck_upplevelse.webp', name: 'Flavor-Boss-Foodtruck.png' },
+    grill_experience_base: { url: '/sources/grillupplevelse.webp', name: 'Flavor-Boss-Grill.png' },
+    flavor_booze_truck_base: { url: '/sources/09_FB_FlavorBoozeTruck_A5_Q1_2026_1.webp', name: 'Flavor-Boss-Booze-Truck.png' },
   };
 
   const AiryItem = ({

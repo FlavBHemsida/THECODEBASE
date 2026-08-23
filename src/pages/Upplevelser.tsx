@@ -30,54 +30,54 @@ import {
 import { Instagram, Facebook } from 'lucide-react';
 
 // Imagery from across the project — re-used for consistency
-import flavorBox from '@/assets/flavor-box.jpg';
-import grill1 from '@/assets/grill-1.jpg';
-import buffe2 from '@/assets/cateringbuffe-2.png';
-import menuSamosaBoxImg from '@/assets/menu-samosa-box.jpg';
-import menuSweetFlavorsDeluxeImg from '@/assets/menu-sweet-flavors-deluxe.jpg';
+import flavorBox from '@/assets/flavor-box.webp';
+import grill1 from '@/assets/grill-1.webp';
+import buffe2 from '@/assets/cateringbuffe-2.webp';
+import menuSamosaBoxImg from '@/assets/menu-samosa-box.webp';
+import menuSweetFlavorsDeluxeImg from '@/assets/menu-sweet-flavors-deluxe.webp';
 import mikateCloseup from '@/assets/mikate-closeup.jpg';
 
 // Half-set of journey patterns for living background — same recipe as Grill page
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
 import patternZigzag from '@/assets/journey/pattern-zigzag.png';
-import patternMask from '@/assets/journey/pattern-mask.png';
+import patternMask from '@/assets/journey/pattern-mask.webp';
 import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternDancer from '@/assets/journey/pattern-dancer.png';
-import patternWave1 from '@/assets/journey/pattern-wave1.png';
-import patternNote from '@/assets/journey/pattern-note.png';
+import patternDancer from '@/assets/journey/pattern-dancer.webp';
+import patternWave1 from '@/assets/journey/pattern-wave1.webp';
+import patternNote from '@/assets/journey/pattern-note.webp';
 import patternTribal from '@/assets/journey/pattern-tribal.png';
-import patternHut from '@/assets/journey/pattern-hut.png';
+import patternHut from '@/assets/journey/pattern-hut.webp';
 import patternSun from '@/assets/journey/pattern-sun.png';
-import patternPalm3 from '@/assets/journey/pattern-palm3.png';
+import patternPalm3 from '@/assets/journey/pattern-palm3.webp';
 
 // Leaves used by Cateringpaket page
 import leaf1 from '@/assets/leaf-1.png';
-import leaf2 from '@/assets/leaf-2.png';
+import leaf2 from '@/assets/leaf-2.webp';
 import leaf3 from '@/assets/leaf-3.png';
 
 // Reuse the same brand line-pattern strip used on Foodtruck/Grill pages
-import linePattern from '@/assets/foodtruck-line-pattern.png';
+import linePattern from '@/assets/foodtruck-line-pattern.webp';
 // Catering hero imagery — re-used as the backdrop for the Helhetsupplevelse hero
-import cateringHeroLeft from '@/assets/catering-hero-left.png';
-import cateringHeroMiddle from '@/assets/catering-hero-middle.png';
-import cateringHeroRight from '@/assets/catering-hero-right.png';
-import lightCateringPdf from '@/assets/light-catering-experience.png';
-import circleBar from '@/assets/circle-bar.png';
-import circleMenus from '@/assets/circle-menus.png';
-import circleDecoration from '@/assets/circle-decoration.png';
-import circleDj from '@/assets/circle-dj.png';
-import circleEvent from '@/assets/circle-event.png';
+import cateringHeroLeft from '@/assets/catering-hero-left.webp';
+import cateringHeroMiddle from '@/assets/catering-hero-middle.webp';
+import cateringHeroRight from '@/assets/catering-hero-right.webp';
+import lightCateringPdf from '@/assets/light-catering-experience.webp';
+import circleBar from '@/assets/circle-bar.webp';
+import circleMenus from '@/assets/circle-menus.webp';
+import circleDecoration from '@/assets/circle-decoration.webp';
+import circleDj from '@/assets/circle-dj.webp';
+import circleEvent from '@/assets/circle-event.webp';
 
 // Hunger carousel imagery — same set used on the Meny page
-import menuCarousel1 from '@/assets/menu-carousel-1.jpg';
-import menuCarousel3 from '@/assets/menu-carousel-3.jpg';
-import menuCarousel5 from '@/assets/menu-carousel-5.jpg';
-import menuCarousel6 from '@/assets/menu-carousel-6.jpg';
-import grillExtra1 from '@/assets/grill-extra-1.jpg';
-import grillExtra2 from '@/assets/grill-extra-2.jpg';
-import grillExtra3 from '@/assets/grill-extra-3.jpg';
-import grillExtra5 from '@/assets/grill-extra-5.jpg';
+import menuCarousel1 from '@/assets/menu-carousel-1.webp';
+import menuCarousel3 from '@/assets/menu-carousel-3.webp';
+import menuCarousel5 from '@/assets/menu-carousel-5.webp';
+import menuCarousel6 from '@/assets/menu-carousel-6.webp';
+import grillExtra1 from '@/assets/grill-extra-1.webp';
+import grillExtra2 from '@/assets/grill-extra-2.webp';
+import grillExtra3 from '@/assets/grill-extra-3.webp';
+import grillExtra5 from '@/assets/grill-extra-5.webp';
 import uppMenu1 from '@/assets/upp-menu-1.png.asset.json';
 import uppMenu2 from '@/assets/upp-menu-2.png.asset.json';
 import uppMenu3 from '@/assets/upp-menu-3.png.asset.json';
@@ -233,19 +233,19 @@ const djStripImages = [uppDj1, uppDj2, uppDj3];
 
 // Source PDFs/PNGs for download buttons — served from /public so the browser
 // downloads them directly without going through Vite's auth-protected dev routes.
-const srcFlavorBox = '/sources/Flavor_box.png';
-const srcSnackBox = '/sources/Snack_box.png';
-const srcLunchPopup = '/sources/Flavor-Boss-Lunch-Popup.png';
-const srcSweetMikaté = '/sources/add_something_sweet.png';
-const srcSamosaMikaté = '/sources/erbjudande.png';
-const srcTakeHome = '/sources/ta_med_dig_flavorn_hem.png';
-const srcCateringBuffe = '/sources/03_FB_CateringBuffeupplevelseA5_Q1_2026_1.png';
-const srcLightCatering = '/sources/05_FB_LightCateringExp_A5_1.png';
-const srcFoodtruck = '/sources/food_truck_upplevelse.png';
-const srcGrill = '/sources/grillupplevelse.png';
-const srcDekoration = '/sources/Dekorations_upplevelse.png';
-const srcBoozeTruck = '/sources/09_FB_FlavorBoozeTruck_A5_Q1_2026_1.png';
-const srcDjPaket = '/sources/dj_paket.png';
+const srcFlavorBox = '/sources/Flavor_box.webp';
+const srcSnackBox = '/sources/Snack_box.webp';
+const srcLunchPopup = '/sources/Flavor-Boss-Lunch-Popup.webp';
+const srcSweetMikaté = '/sources/add_something_sweet.webp';
+const srcSamosaMikaté = '/sources/erbjudande.webp';
+const srcTakeHome = '/sources/ta_med_dig_flavorn_hem.webp';
+const srcCateringBuffe = '/sources/03_FB_CateringBuffeupplevelseA5_Q1_2026_1.webp';
+const srcLightCatering = '/sources/05_FB_LightCateringExp_A5_1.webp';
+const srcFoodtruck = '/sources/food_truck_upplevelse.webp';
+const srcGrill = '/sources/grillupplevelse.webp';
+const srcDekoration = '/sources/Dekorations_upplevelse.webp';
+const srcBoozeTruck = '/sources/09_FB_FlavorBoozeTruck_A5_Q1_2026_1.webp';
+const srcDjPaket = '/sources/dj_paket.webp';
 
 // Downloadable brochure PDFs — served from /public/brochures for direct browser download.
 // Prefixed with BASE_URL (the app is deployed under the /THECODEBASE/ subpath) so the
@@ -431,7 +431,7 @@ const sections: Section[] = [
           'Rotating popup lunches featuring the award-winning Flavor-Box, a weekly West African stew served with fufu or rice, and a Kids Box. Schedules are released through social media and our newsletter during festival season.',
         image: uppLunchPopup,
         downloadUrl: srcLunchPopup,
-        downloadName: 'Flavor-Boss-Lunch-Popup.png',
+        downloadName: 'Flavor-Boss-Lunch-Popup.webp',
         brochureUrl: brochureLunchPopup,
         brochureName: 'Flavor-Boss-Lunch-Popup-Broschyr.pdf',
         socialLinks: {

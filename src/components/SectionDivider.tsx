@@ -1,4 +1,4 @@
-import yummyAsset from "@/assets/yummy-in-your-tummy.png";
+import yummyAsset from "@/assets/yummy-in-your-tummy.webp";
 
 const SectionDivider = ({ dark = false }: { dark?: boolean }) => {
   // Render many copies so the strip always covers the full viewport width

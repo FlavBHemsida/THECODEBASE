@@ -2,16 +2,16 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
-import foodtruck1 from '@/assets/foodtruck-1.jpg';
-import foodtruck2 from '@/assets/foodtruck-2.jpg';
-import foodtruck3 from '@/assets/foodtruck-3.jpg';
-import servicesBg from '@/assets/services-bg.png';
-import grill1 from '@/assets/grill-1.jpg';
-import grill2 from '@/assets/grill-2.jpg';
-import event3 from '@/assets/event-3.jpg';
-import buffe1 from '@/assets/cateringbuffe-1.png';
-import buffe2 from '@/assets/cateringbuffe-2.png';
-import buffe3 from '@/assets/cateringbuffe-3.png';
+import foodtruck1 from '@/assets/foodtruck-1.webp';
+import foodtruck2 from '@/assets/foodtruck-2.webp';
+import foodtruck3 from '@/assets/foodtruck-3.webp';
+import servicesBg from '@/assets/services-bg.webp';
+import grill1 from '@/assets/grill-1.webp';
+import grill2 from '@/assets/grill-2.webp';
+import event3 from '@/assets/event-3.webp';
+import buffe1 from '@/assets/cateringbuffe-1.webp';
+import buffe2 from '@/assets/cateringbuffe-2.webp';
+import buffe3 from '@/assets/cateringbuffe-3.webp';
 
 const fadeUp = {
   initial: { opacity: 0, y: 30 },

@@ -3,16 +3,16 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import SEOHead from '@/components/SEOHead';
-import linePattern from '@/assets/grill-line-pattern.png';
-import stampDancer from '@/assets/grill-stamp-dancer.png';
-import accentDashesLeft from '@/assets/grill-accent-dashes-left.png';
-import accentDashesRight from '@/assets/grill-accent-dashes-right.png';
-import overlayPattern from '@/assets/grill-overlay-pattern.png';
+import linePattern from '@/assets/grill-line-pattern.webp';
+import stampDancer from '@/assets/grill-stamp-dancer.webp';
+import accentDashesLeft from '@/assets/grill-accent-dashes-left.webp';
+import accentDashesRight from '@/assets/grill-accent-dashes-right.webp';
+import overlayPattern from '@/assets/grill-overlay-pattern.webp';
 
 // Extra hero photos shown directly under the main image collage
-import photoGrillExtra3 from '@/assets/grill-extra-3.jpg';
-import photoGrillExtra4 from '@/assets/grill-extra-4.jpg';
-import photoGrillTshirtBack from '@/assets/grill-tshirt-back.jpg';
+import photoGrillExtra3 from '@/assets/grill-extra-3.webp';
+import photoGrillExtra4 from '@/assets/grill-extra-4.webp';
+import photoGrillTshirtBack from '@/assets/grill-tshirt-back.webp';
 import grillSolidSilhouette from '@/assets/grill-solid-silhouette.png';
 import grillCenterAsset from '@/assets/grill-center.webp';
 import grillBbqPalmAsset from '@/assets/grill-bbq-palm.webp';
@@ -26,15 +26,15 @@ const grillUser4 = { url: grillFlavorbossTeeAsset };
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
 import patternZigzag from '@/assets/journey/pattern-zigzag.png';
-import patternMask from '@/assets/journey/pattern-mask.png';
+import patternMask from '@/assets/journey/pattern-mask.webp';
 import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternDancer from '@/assets/journey/pattern-dancer.png';
-import patternWave1 from '@/assets/journey/pattern-wave1.png';
-import patternNote from '@/assets/journey/pattern-note.png';
+import patternDancer from '@/assets/journey/pattern-dancer.webp';
+import patternWave1 from '@/assets/journey/pattern-wave1.webp';
+import patternNote from '@/assets/journey/pattern-note.webp';
 import patternTribal from '@/assets/journey/pattern-tribal.png';
-import patternHut from '@/assets/journey/pattern-hut.png';
+import patternHut from '@/assets/journey/pattern-hut.webp';
 import patternSun from '@/assets/journey/pattern-sun.png';
-import patternPalm3 from '@/assets/journey/pattern-palm3.png';
+import patternPalm3 from '@/assets/journey/pattern-palm3.webp';
 import TrustQuotes from '@/components/TrustQuotes';
 
 const journeyIcons = [

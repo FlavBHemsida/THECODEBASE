@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
-import splashImg from '@/assets/splash-button.png';
+import splashImg from '@/assets/splash-button.webp';
 
 interface CTABannerProps {
   titleSv?: string;

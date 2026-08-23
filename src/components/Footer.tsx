@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Instagram, Facebook, Music, Mail, Phone, MapPin, Star } from 'lucide-react';
-import logoImg from '@/assets/logo-cutout.png';
+import logoImg from '@/assets/logo-cutout.webp';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAdventurePath } from '@/lib/adventureLaunch';
 
