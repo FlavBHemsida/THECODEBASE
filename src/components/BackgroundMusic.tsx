@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
 const MUSIC_SRC = '/audio/bg-music.opus';
@@ -12,20 +12,6 @@ const BackgroundMusic = () => {
   const [needsGesture, setNeedsGesture] = useState(false);
   const userMutedRef = useRef(muted);
   const scheduleAutoMuteRef = useRef<() => void>(() => {});
-
-  useLayoutEffect(() => {
-    const preload = document.createElement('link');
-    preload.rel = 'preload';
-    preload.as = 'audio';
-    preload.href = MUSIC_SRC;
-    preload.type = 'audio/ogg';
-    preload.setAttribute('fetchpriority', 'high');
-    document.head.appendChild(preload);
-
-    return () => {
-      preload.remove();
-    };
-  }, []);
 
   const fadeIn = (audio: HTMLAudioElement) => {
     if (audio.dataset.fading === 'true') return;

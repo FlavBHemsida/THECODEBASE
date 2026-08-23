@@ -17,7 +17,7 @@ const HeroSection = () => {
         muted
         loop
         playsInline
-        preload="auto"
+        preload="none"
         className="absolute inset-0 w-full h-full object-cover"
         src="/videos/hero-bg.mp4"
         poster="/videos/hero-poster.webp"
