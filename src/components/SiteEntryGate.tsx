@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import AdventureGate from '@/components/AdventureGate';
+import { markSiteEntered } from '@/lib/siteGate';
 
 const SiteEntryGate = () => {
   const [entered, setEntered] = useState(false);
@@ -12,6 +13,7 @@ const SiteEntryGate = () => {
 
   useEffect(() => {
     document.body.style.overflow = entered || skipGate ? '' : 'hidden';
+    if (entered || skipGate) markSiteEntered();
     return () => {
       document.body.style.overflow = '';
     };

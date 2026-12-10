@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Instagram, Facebook } from 'lucide-react';
 import logoImg from '@/assets/logo-cutout.webp';
+import { isSiteEntered, onSiteEntered } from '@/lib/siteGate';
 import bananaPlant from '@/assets/popup-banana-plant.webp';
 
 import patternPalm from '@/assets/journey/pattern-palm.png';
@@ -34,19 +35,30 @@ const CampaignPopup = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (sessionStorage.getItem('fb-campaign-popup-shown') === '1') return;
-    const timer = window.setTimeout(() => {
-      setOpen(true);
-      sessionStorage.setItem('fb-campaign-popup-shown', '1');
-    }, 6000);
-    return () => window.clearTimeout(timer);
+    // Wait until the entry gate is passed, otherwise the popup opens hidden
+    // behind the gate (z-[100] vs z-[9999]) while body scroll is still locked.
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(() => {
+        setOpen(true);
+        sessionStorage.setItem('fb-campaign-popup-shown', '1');
+      }, 6000);
+    };
+    const unsubscribe = isSiteEntered() ? undefined : onSiteEntered(start);
+    if (isSiteEntered()) start();
+    return () => {
+      unsubscribe?.();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prev;
+      // Always restore to '' — restoring a saved value could re-apply the
+      // entry gate's stale 'hidden' and leave the page unscrollable.
+      document.body.style.overflow = '';
     };
   }, [open]);
 

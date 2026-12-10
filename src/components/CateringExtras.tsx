@@ -145,11 +145,12 @@ const BrochureModal = ({ brochure, onClose }: { brochure: Brochure; onClose: () 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      // Always restore to '' — a saved value can be a stale 'hidden' from
+      // another overlay and would leave the page unscrollable.
+      document.body.style.overflow = '';
     };
   }, [onClose]);
   return (
