@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,7 +16,7 @@ import Upplevelser from "./pages/Upplevelser.tsx";
 import Information from "./pages/Information.tsx";
 import BokaOss from "./pages/BokaOss.tsx";
 import VarResa from "./pages/VarResa.tsx";
-import AventyrSnart from "./pages/AventyrSnart.tsx";
+import KommerSnart from "./pages/KommerSnart.tsx";
 import FAQ from "./pages/FAQ.tsx";
 import Cateringpaket from "./pages/Cateringpaket.tsx";
 import Grill from "./pages/Grill.tsx";
@@ -67,7 +67,9 @@ const App = () => (
             <Route path="/information" element={<Information />} />
             <Route path="/boka-oss" element={<BokaOss />} />
             <Route path="/var-resa" element={<VarResa />} />
-            <Route path="/aventyr-snart" element={<AventyrSnart />} />
+            <Route path="/vart-aventyr" element={<Navigate to="/var-resa" replace />} />
+            <Route path="/aventyr-snart" element={<Navigate to="/kommer-snart" replace />} />
+            <Route path="/kommer-snart" element={<KommerSnart />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/cateringpaket" element={<Cateringpaket />} />
             <Route path="/grill" element={<Grill />} />

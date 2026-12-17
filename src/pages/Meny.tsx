@@ -239,6 +239,8 @@ const Meny = () => {
   const [basketOpen, setBasketOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [offerSent, setOfferSent] = useState(false);
+  const [offerSending, setOfferSending] = useState(false);
+  const [offerError, setOfferError] = useState(false);
   const [offerForm, setOfferForm] = useState({
     name: '', email: '', phone: '', guests: '', date: '', eventType: '', allergies: '', notes: '',
   });
@@ -268,16 +270,24 @@ const Meny = () => {
       order_total: orderTotal,
       submitted_at: new Date().toISOString(),
     };
+    setOfferSending(true);
+    setOfferError(false);
     try {
-      await fetch('https://meggamind.app.n8n.cloud/webhook/MenyCatering', {
+      const res = await fetch('https://meggamind.app.n8n.cloud/webhook/MenyCatering', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      if (!res.ok) throw new Error('Request failed');
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('MenyCatering webhook failed', err);
+      // Keep the basket and the filled-in form so the customer can retry.
+      setOfferError(true);
+      setOfferSending(false);
+      return;
     }
+    setOfferSending(false);
     setOfferSent(true);
     setTimeout(() => {
       setCheckoutOpen(false);
@@ -2341,13 +2351,22 @@ const Meny = () => {
                         ))}
                       </ul>
                     </div>
+                    {offerError && (
+                      <p role="alert" className="text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                        {t(
+                          'Vi kunde inte skicka din förfrågan. Försök igen, eller mejla oss på info@flavorboss.se.',
+                          "We couldn't send your request. Try again, or email us at info@flavorboss.se."
+                        )}
+                      </p>
+                    )}
                     <button
                       type="submit"
-                      className="w-full h-12 rounded-xl font-display font-bold uppercase tracking-wide text-white flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
+                      disabled={offerSending}
+                      className="w-full h-12 rounded-xl font-display font-bold uppercase tracking-wide text-white flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
                       style={{ background: 'linear-gradient(90deg, #E8186D, #F07020)' }}
                     >
                       <Send className="w-4 h-4" />
-                      {t('Skicka offert', 'Send inquiry')}
+                      {offerSending ? t('Skickar...', 'Sending...') : t('Skicka offert', 'Send inquiry')}
                     </button>
                   </form>
                 )}
