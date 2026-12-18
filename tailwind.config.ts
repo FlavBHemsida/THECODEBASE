@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -16,7 +17,6 @@ export default {
       fontFamily: {
         display: ["'Barlow Condensed'", "sans-serif"],
         body: ["'DM Sans'", "sans-serif"],
-        kurri: ["'Kurri Island'", "cursive"],
         kurriCaps: ["'Kurri Island Caps'", "cursive"],
       },
       colors: {
@@ -98,5 +98,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [animate],
 } satisfies Config;

@@ -70,7 +70,7 @@ const Grill = () => {
           'Live grillmaster med jamaican fusion — jerk chicken & Jerk Cauliflower direkt från grillen till din tallrik. Boka grillupplevelsen i Malmö & Skåne.',
           'Live grillmaster with Jamaican fusion — jerk chicken & Jerk Cauliflower straight from the grill to your plate. Book the grill experience in Malmö & Skåne.'
         )}
-        canonical="https://www.flavorboss.se/grill"
+        canonical="https://flavorboss.se/grill"
       />
 
       <div className="relative min-h-screen overflow-hidden">
@@ -138,7 +138,7 @@ const Grill = () => {
         ))}
 
         {/* Main content */}
-        <main className="relative z-10 container-site pt-20 md:pt-24 pb-24 min-h-screen">
+        <main id="main-content" className="relative z-10 container-site pt-20 md:pt-24 pb-24 min-h-screen">
           {/* RANDOMISED PHOTO BUNDLE — scattered, tilted photos right under the navbar */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

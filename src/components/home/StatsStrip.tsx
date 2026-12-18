@@ -6,7 +6,7 @@ const StatsStrip = () => {
 
   const stats = [
     { value: '2016', labelSv: 'Grundat', labelEn: 'Founded', link: null },
-    { value: '4 år i rad', labelSv: 'Sverigemästare', labelEn: 'Swedish Champions', link: null },
+    { valueSv: '4 år i rad', valueEn: '4 years running', labelSv: 'Sverigemästare', labelEn: 'Swedish Champions', link: null },
     { value: '30 000+', labelSv: 'Följare', labelEn: 'Followers', link: 'https://www.instagram.com/flavorbosstrich/?hl=en' },
     { value: '100%', labelSv: 'Kärlek och vibes', labelEn: 'Love & vibes', link: null },
   ];
@@ -23,7 +23,7 @@ const StatsStrip = () => {
           {stats.map((stat, i) => {
             const content = (
               <>
-                <p className="text-3xl md:text-5xl font-display font-extrabold text-primary-foreground mb-1">{stat.value}</p>
+                <p className="text-3xl md:text-5xl font-display font-extrabold text-primary-foreground mb-1">{stat.valueSv ? t(stat.valueSv, stat.valueEn) : stat.value}</p>
                 <p className="text-primary-foreground/80 text-xs md:text-sm uppercase tracking-widest font-body">{t(stat.labelSv, stat.labelEn)}</p>
               </>
             );

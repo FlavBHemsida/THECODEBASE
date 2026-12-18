@@ -16,6 +16,28 @@ import TrustQuotes from '@/components/TrustQuotes';
 
 const carouselImages = [buffe1, buffe2, buffe3];
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  serviceType: 'Catering',
+  name: 'Flavor-Boss Cateringpaket',
+  description:
+    'Skräddarsydda afro-karibiska cateringpaket för bröllop, företagsevent och privata fester i Malmö och Skåne. Buffé, portioner eller grill.',
+  provider: {
+    '@type': 'FoodEstablishment',
+    name: 'Flavor-Boss',
+    url: 'https://flavorboss.se/',
+    telephone: '+46700663611',
+    email: 'info@flavorboss.se',
+  },
+  areaServed: ['Malmö', 'Skåne', 'Lund', 'Köpenhamn'],
+  offers: {
+    '@type': 'Offer',
+    availability: 'https://schema.org/InStock',
+    url: 'https://flavorboss.se/boka-oss',
+  },
+};
+
 const Cateringpaket = () => {
   const { t } = useLanguage();
 
@@ -34,28 +56,8 @@ const Cateringpaket = () => {
           'Skräddarsydda cateringpaket för bröllop, företagsevent & privata fester. Buffé, portioner eller grill — vi kommer till dig i hela Skåne.',
           'Tailored catering packages for weddings, corporate events & private parties. Buffet, portions or grill — we come to you across Skåne.'
         )}
-        canonical="https://www.flavorboss.se/cateringpaket"
-        jsonLd={{
-          '@context': 'https://schema.org',
-          '@type': 'Service',
-          serviceType: 'Catering',
-          name: 'Flavor-Boss Cateringpaket',
-          description:
-            'Skräddarsydda afro-karibiska cateringpaket för bröllop, företagsevent och privata fester i Malmö och Skåne. Buffé, portioner eller grill.',
-          provider: {
-            '@type': 'FoodEstablishment',
-            name: 'Flavor-Boss',
-            url: 'https://flavorboss-ab.lovable.app/',
-            telephone: '+46700663611',
-            email: 'info@flavorboss.se',
-          },
-          areaServed: ['Malmö', 'Skåne', 'Lund', 'Köpenhamn'],
-          offers: {
-            '@type': 'Offer',
-            availability: 'https://schema.org/InStock',
-            url: 'https://flavorboss-ab.lovable.app/boka-oss',
-          },
-        }}
+        canonical="https://flavorboss.se/cateringpaket"
+        jsonLd={jsonLd}
       />
 
       {/* Animated themed background — green gradient with floating leaves */}
@@ -111,7 +113,7 @@ const Cateringpaket = () => {
         />
 
         {/* Main content */}
-        <main className="relative z-10 container-site pt-32 pb-24 min-h-screen">
+        <main id="main-content" className="relative z-10 container-site pt-32 pb-24 min-h-screen">
           {/* Top yellow wave pattern — under the navbar */}
           <img
             src={yellowWave}

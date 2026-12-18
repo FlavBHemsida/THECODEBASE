@@ -3,10 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Home } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { clampIndex, createTransitionLock, findYearIndex } from '@/lib/journeyNav';
 import YearPage from './YearPage';
 
 import img2016patricia from '@/assets/journey/2016-patricia.webp';
-import img2016team from '@/assets/journey/2016-team.webp';
 import img2016flavorBox from '@/assets/journey/2016-flavor-box.webp';
 import img2017banner from '@/assets/journey/2017-patricia-banner.jpg';
 import img2018korkort from '@/assets/journey/2018-korkort.webp';
@@ -68,6 +68,7 @@ type YearEntry = {
   bodyImages?: string[];
   headerImage?: string;
   headerImageAlt?: string;
+  headerImageAltEn?: string;
   headerImageDesktopSide?: boolean;
   headerImageOriginalRatio?: boolean;
   titleSv?: string;
@@ -103,7 +104,7 @@ const years: YearEntry[] = [
     pattern: 'palms',
     layout: 'twoUp',
     uniformText: true,
-    images: [img2016flavorBox, img2016patricia, img2016team],
+    images: [img2016flavorBox, img2016patricia],
     extraTextSv: 'Flavor-Boss började aldrig med en affärsplan.\nDet började med en dröm.\nEfter att livet tagit en oväntad vändning föddes en ny drivkraft i Patricia Dianda, grundaren av Flavor-Boss. En vilja att bygga något som kunde leva vidare. Något som samlade människor, skapade glädje och gav livet en ny riktning.\nMed rötter från Kongo, Sverige och familj från Kuba började en vision ta form.\nInte om en restaurang eller en specifik plats.\nUtan om en mobil upplevelse.\nEn plats där mat, musik, färg, kultur och människor möts.\nOch alla känner sig välkomna och inkluderade.',
     extraTextEn: 'Flavor-Boss never began with a business plan.\nIt began with a dream.\nAfter life took an unexpected turn, a new drive was born in Patricia Dianda, the founder of Flavor-Boss. A will to build something that could live on. Something that brought people together, created joy and gave life a new direction.\nWith roots in Congo, Sweden and family from Cuba, a vision began to take shape.\nNot about a restaurant or a specific place.\nBut about a mobile experience.\nA place where food, music, color, culture and people meet.\nAnd everyone feels welcome and included.',
     expandableTextSv: 'Visionen tog sina första steg i ett hemmakök i Malmö.\nEn grill.\nNågra afrikanska tyger.\nEn högtalare.\nOch en idé som var betydligt större än budgeten.\nVia Facebook började de första beställningarna komma in och planeringen av den allra första Afro-Karibiska Backyard BBQ:n tog fart.\nIngen visste om tio eller hundra personer skulle dyka upp.\nÖver 150 gäster kom.\nGrannar hjälpte.\nFamiljer kom.\nVänner dansade.\nOch människor som aldrig tidigare hade träffats.\n[[VIDEO]]\nMat.\nMusik.\nDans.\nSköna vibes.\nDen första riktigt soliga dagen på året.\nDet som skulle bli en grillfest blev något mycket större.\nEn känsla.\nEn gemenskap.\nEtt ögonblick som ingen ville skulle ta slut.\nDet var då visionen fick liv.\nFlavor-Boss skulle aldrig bara handla om mat.\nDet skulle handla om upplevelsen.\nOm kulturen.\nOm människorna.\nOch om att skapa minnen som lever kvar långt efter att tallriken är tom.\nBland gästerna fanns även artisten Sabina Ddumba och sitt crew. Ett tidigt tecken på att känslan hade börjat nå längre än den egna gården.\nRedan från början var drömmen större än gården där allting började.\nHur resan skulle se ut visste ingen.\nMen en sak var säker.\nDen var alldeles för stor för att stanna där den började.\nDen första Backyard BBQ:n blev inte slutmålet.\nDen blev beviset.\nAtt en dröm faktiskt kunde bli verklighet.\nOch att Flavor-Boss hade tagit sitt allra första steg',
@@ -207,7 +208,7 @@ const years: YearEntry[] = [
     extraTextSv: 'Flavor-Boss hade lärt sig att varje motgång kunde bli början på nästa kapitel.\n2020 skulle bli året då den första Flavor-Boss foodtrucken rullade ut.\nIstället stannade världen.\nFestivaler ställdes in.\nBokningar försvann.\nPlaner ritades om.\nMen en sak förändrades aldrig.\nViljan att hitta nya vägar.\n\nAlla sa att det var fel tid.',
     extraTextEn: 'Flavor-Boss had learned that every setback could become the start of the next chapter.\n2020 was supposed to be the year the first Flavor-Boss food truck rolled out.\nInstead, the world stopped.\nFestivals were cancelled.\nBookings disappeared.\nPlans were redrawn.\nBut one thing never changed.\nThe will to find new ways forward.\n\nEveryone said it was the wrong time.',
     expandableTextSv: 'När pandemin slog till blev kreativiteten Flavor-Boss starkaste drivkraft.\n[Ett samarbete med Plan B](https://www.instagram.com/p/B_AesxjJpJH/?hl=en&img_index=1) förvandlade rockklubben till en afro-karibisk restaurang när världen stod still. Kort därefter flyttade Flavor-Boss vidare till Sofielunds Folkets Hus, där nya idéer tog form genom matlådor, lokala samarbeten och nya mötesplatser.\nTillsammans med Hela Malmö fick Flavor-Boss sin första grafiska profil sponsrad och skapad av designern Fedja. Samtidigt växte uppdragen vidare, från områdes fester på MKB:s gårdar och köpcentret Malmö Mobilia till en livestream från Malmö Live i samarbete med Nöjesguiden och Jubel Agency.\nMitt i allt lanserades den första foodtrucken.\n[[IMAGE]]\nGamla Bettan.\nEn färgsprakande dröm på hjul.\nPremiären blev minst sagt minnesvärd när [Bettan gav sig ut på ett oväntat äventyr](https://africanent.se/2020/07/flavor-boss-kitchen-forsvunnen-foodtruck-pa-premiardagen/) innan hon hittade hem igen.\nNär året summerades belönades omställningen med Rapidus "Årets Friskt Vågat", ett erkännande för modet att tänka nytt när nästan allt annat stod still.\n[[IMAGE]]\nFlavor-Boss hade lärt sig att varje motgång kunde bli början på nästa kapitel.',
-    expandableTextEn: 'When the pandemic hit, creativity became Flavor-Boss’s strongest driving force.\nA collaboration with Plan B turned the rock club into an Afro-Caribbean restaurant while the world stood still. Shortly after, Flavor-Boss moved on to Sofielunds Folkets Hus, where new ideas took shape through meal boxes, local collaborations and new meeting places.\nTogether with Hela Malmö, Flavor-Boss got its first graphic profile sponsored and created by designer Fedja. At the same time, the assignments kept growing, from neighborhood parties at MKB’s courtyards and the Malmö Mobilia shopping center to a livestream from Malmö Live in collaboration with Nöjesguiden and Jubel Agency.\nIn the middle of it all, the first food truck launched.\n[[IMAGE]]\nGamla Bettan.\nA colorful dream on wheels.\nThe premiere became memorable, to say the least, when Bettan set off on an unexpected adventure before finding her way home again.\nWhen the year was summed up, the turnaround was rewarded with Rapidus’s “Boldest Bet of the Year,” a recognition for the courage to think new when almost everything else stood still.\n[[IMAGE]]\nFlavor-Boss had learned that every setback could become the start of the next chapter.',
+    expandableTextEn: 'When the pandemic hit, creativity became Flavor-Boss’s strongest driving force.\n[A collaboration with Plan B](https://www.instagram.com/p/B_AesxjJpJH/?hl=en&img_index=1) turned the rock club into an Afro-Caribbean restaurant while the world stood still. Shortly after, Flavor-Boss moved on to Sofielunds Folkets Hus, where new ideas took shape through meal boxes, local collaborations and new meeting places.\nTogether with Hela Malmö, Flavor-Boss got its first graphic profile sponsored and created by designer Fedja. At the same time, the assignments kept growing, from neighborhood parties at MKB’s courtyards and the Malmö Mobilia shopping center to a livestream from Malmö Live in collaboration with Nöjesguiden and Jubel Agency.\nIn the middle of it all, the first food truck launched.\n[[IMAGE]]\nGamla Bettan.\nA colorful dream on wheels.\nThe premiere became memorable, to say the least, when [Bettan set off on an unexpected adventure](https://africanent.se/2020/07/flavor-boss-kitchen-forsvunnen-foodtruck-pa-premiardagen/) before finding her way home again.\nWhen the year was summed up, the turnaround was rewarded with Rapidus’s “Boldest Bet of the Year,” a recognition for the courage to think new when almost everything else stood still.\n[[IMAGE]]\nFlavor-Boss had learned that every setback could become the start of the next chapter.',
     expandableImages: [img2019truck, img2020rapidus],
     sources: [
       {
@@ -232,7 +233,7 @@ const years: YearEntry[] = [
     extraTextEn: 'What had once begun with a grill in a home kitchen had now earned a seat at the tables where the future was being discussed.\n\nAs the world slowly began to open up again, new doors also started opening for Flavor-Boss.\n\nWhat had been built through hard work, creativity and persistence was now starting to be noticed by more people.',
     expandableTextSv: '[Patricia tilldelades Rapidus "Årets Friskt Vågat"](https://www.youtube.com/watch?v=KxSIpcfPZ-4), ett pris som uppmärksammade modet att tänka nytt och våga ställa om när världen förändrades.\n\nSamtidigt började en ny resa.\n\nInte bara bakom grillen.\n\nUtan även på scen.\n\nPå en catering till nätverket Västra Hamnen på Oh Boy Hotel kom en oväntad inbjudan att hålla sin första presentation.\n[[IMAGE]]\nNervöst, ovant och långt utanför komfortzonen. Men det blev också början på något nytt.\n\nFlavor-Boss började ta plats i samtalen om entreprenörskap, kreativitet och framtidens matupplevelser.\n\nSamma år [bjöds Patricia in som jurymedlem](https://www.sydsvenskan.se/dygnet-runt/har-ar-juryn-som-ska-avgora-malmo-gastronomy-award/) i Malmö Gastronomy Awards.\n\nDet blev ännu ett kvitto på att Flavor-Boss inte längre bara växte genom gästerna.\n\nBranschen hade också börjat lägga märke till resan.',
     expandableImages: [img2021ohboy],
-    expandableTextEn: 'Patricia was awarded Rapidus\' "Boldest Bet of the Year," a prize recognizing the courage to think differently and dare to change course as the world was changing.\n\nAt the same time, a new journey began.\n\nNot just behind the grill.\n\nBut also on stage.\n\nAt a catering event for the Västra Hamnen network at Oh Boy Hotel came an unexpected invitation to give her first presentation.\n[[IMAGE]]\nNerve-wracking, unfamiliar and far outside her comfort zone. But it also became the start of something new.\n\nFlavor-Boss began to take part in conversations about entrepreneurship, creativity and the future of food experiences.\n\nThat same year, Patricia was invited to join the jury of the Malmö Gastronomy Awards.\n\nIt became yet another sign that Flavor-Boss was no longer growing only through its guests.\n\nThe industry, too, had started to take notice of the journey.',
+    expandableTextEn: '[Patricia was awarded Rapidus\' "Boldest Bet of the Year"](https://www.youtube.com/watch?v=KxSIpcfPZ-4), a prize recognizing the courage to think differently and dare to change course as the world was changing.\n\nAt the same time, a new journey began.\n\nNot just behind the grill.\n\nBut also on stage.\n\nAt a catering event for the Västra Hamnen network at Oh Boy Hotel came an unexpected invitation to give her first presentation.\n[[IMAGE]]\nNerve-wracking, unfamiliar and far outside her comfort zone. But it also became the start of something new.\n\nFlavor-Boss began to take part in conversations about entrepreneurship, creativity and the future of food experiences.\n\nThat same year, Patricia was [invited to join the jury](https://www.sydsvenskan.se/dygnet-runt/har-ar-juryn-som-ska-avgora-malmo-gastronomy-award/) of the Malmö Gastronomy Awards.\n\nIt became yet another sign that Flavor-Boss was no longer growing only through its guests.\n\nThe industry, too, had started to take notice of the journey.',
     sources: [
       {
         url: 'https://rapidus.se/tre-fragor-till-arets-friskt-vagat-2/',
@@ -259,11 +260,12 @@ const years: YearEntry[] = [
     bodyBackline: true,
     headerImage: img2022truck,
     headerImageAlt: 'Flavor-Boss foodtruck',
+    headerImageAltEn: 'Flavor-Boss food truck',
     extraTextSv: 'När världen öppnade upp igen var Flavor-Boss redo.\n\nDet blev året då drömmen bevisade att den hörde hemma bland de bästa.',
     extraTextEn: 'When the world opened up again, Flavor-Boss was ready.\n\nThis became the year the dream proved it belonged among the best.',
     expandableImages: [img2022sf],
     expandableTextSv: '[Flavor-Boss tog hem sin allra första titel som Sverigemästare i Streetfood.](https://europeanstreetfood.com/2022/06/19/for-sverige-i-tiden/)\n[[IMAGE]]\n\nEtt ögonblick som förändrade allt.\n\nMen vägen dit var långt ifrån enkel.\n\nGamla Bettan hade kämpat sig genom ännu en säsong och började säga ifrån. Motorn gav upp på vägen in, bilen fick bärgas hem och under sommaren blev teamet lika mycket mekaniker som kockar. Mellan festivalerna lagades, skruvades och löstes problem, bara för att kunna rulla vidare mot nästa destination.\n\nDet blev tydligt att nästa kapitel krävde en ny investering.\n\nEn ny foodtruck.\n\nSamtidigt [började Patricia hålla sina första inspirationsföreläsningar om entreprenörskap](https://www.foretagarna.se/nyheter/skane/2022/oktober/flavor-boss/). Flavor-Boss inspirerade nu människor, inte bara genom maten, utan också genom berättelsen bakom den.',
-    expandableTextEn: 'Flavor-Boss took home its very first title as Swedish Street Food Champion.\n[[IMAGE]]\n\nA moment that changed everything.\n\nBut the road there was far from easy.\n\nGamla Bettan had fought its way through yet another season and started to give out. The engine gave up on the way there, the truck had to be towed home, and over the summer the team became just as much mechanics as cooks. Between festivals, things were fixed, tightened and solved, just to be able to roll on to the next destination.\n\nIt became clear that the next chapter required a new investment.\n\nA new food truck.\n\nAt the same time, [Patricia began holding her first inspirational talks on entrepreneurship](https://www.foretagarna.se/nyheter/skane/2022/oktober/flavor-boss/). Flavor-Boss now inspired people not only through the food, but also through the story behind it.',
+    expandableTextEn: '[Flavor-Boss took home its very first title as Swedish Street Food Champion.](https://europeanstreetfood.com/2022/06/19/for-sverige-i-tiden/)\n[[IMAGE]]\n\nA moment that changed everything.\n\nBut the road there was far from easy.\n\nGamla Bettan had fought its way through yet another season and started to give out. The engine gave up on the way there, the truck had to be towed home, and over the summer the team became just as much mechanics as cooks. Between festivals, things were fixed, tightened and solved, just to be able to roll on to the next destination.\n\nIt became clear that the next chapter required a new investment.\n\nA new food truck.\n\nAt the same time, [Patricia began holding her first inspirational talks on entrepreneurship](https://www.foretagarna.se/nyheter/skane/2022/oktober/flavor-boss/). Flavor-Boss now inspired people not only through the food, but also through the story behind it.',
     sources: [
       {
         url: 'https://europeanstreetfood.com/2022/06/19/for-sverige-i-tiden/',
@@ -286,10 +288,11 @@ const years: YearEntry[] = [
     centerVertically: true,
     headerImage: img2023aretsforetagare,
     headerImageAlt: 'Årets Unga Företagare i Burlöv',
+    headerImageAltEn: 'Young Entrepreneur of the Year in Burlöv',
     extraTextSv: 'Flavor-Boss hade blivit en destination.\n\n2023 blev året då Flavor-Boss satsade fullt ut.\n\nEfter flera år av festivaler, catering och foodtrucks var det dags att bygga något som kunde bära visionen ännu längre.',
     extraTextEn: 'Flavor-Boss had become a destination.\n\n2023 became the year Flavor-Boss went all in.\n\nAfter several years of festivals, catering and food trucks, it was time to build something that could carry the vision even further.',
     expandableTextSv: 'Flavor-Boss expanderade från Malmö och öppnade sitt första egna cateringkök, Flavor-Boss Kitchen, i Arlöv.\n\nEn anonym industrilokal förvandlades till en färgsprakande mötesplats. Byggd med stora drömmar, små resurser och tusentals timmar av hårt arbete.\n\n[Invigningen lockade hundratals besökare.](https://www.facebook.com/watch/?v=756052502866815)\n\nFör första gången fick människor kliva rakt in i Flavor-Boss värld.\n\nKort därefter tog resan en oväntad vändning.\n\nDen [färgsprakande fasadmålningen](https://www.foretagarna.se/nyheter/blekinge/2023/september/nekat-bygglov-for-fasadmalning/) ifrågasattes och ombads tas bort.\n\nDet som först såg ut som ett bakslag blev istället ett av de finaste ögonblicken i Flavor-Boss historia.\n\n[Tusentals människor.](https://www.skrivunder.com/flavor-boss_fargglada_fasadmalning_i_arlov_riskeras_att_tas_bort_vi_behover_er_hjalp_att_overklaga_beslutet_for_att_behalla_malningen_sa_vi_kan_stanna_kvar_i_omradet)\nGrannar.\nFöretagare.\nFöljare från hela Sverige.\n\nDe ställde sig bakom visionen.\n\nDet blev aldrig bara en fasadmålning. Det blev en symbol för modet att sticka ut, sätta färg på tillvaron och våga tänka annorlunda.\n\nMed stöd från Företagarna i Burlöv överklagades beslutet och fasaden fick till slut stanna kvar. Det som började som en utmaning avslutades på bästa sätt,\n\n[[VIDEO]]\n\nnär Flavor-Boss senare fick möjlighet att servera mat till Burlövs kommun. Ett fint avslut som visade att dialog och samarbete alltid är starkare än konflikt.\n\nSamma år [utsågs Patricia till Årets Unga Företagare](https://www.foretagarna.se/nyheter/blekinge/2024/maj/arets-unga-foretagare-i-burlov/) i Burlöv, ett erkännande för modet att tänka nytt och för att [sätta både Flavor-Boss och Burlöv på kartan](https://www.mynewsdesk.com/se/burlovs_kommun/pressreleases/grattis-aarets-foeretagare-burloev-3317947).\n[[IMAGE]]\n\nFlavor-Boss försvarade sin plats i toppen genom att [vinna Sverigemästerskapet i Streetfood](https://www.instagram.com/p/CuY9ZblMM5u/?img_index=1), den här gången i ett nytt mästerskap och på en ny scen.\n[[IMAGE]]\n\nFör första gången tävlade Flavor-Boss också i Nordiska Mästerskapen, där två nya titlar följde med hem: Mest Kreativa Rätt och Barnjuryns Favorit.\n\nKöerna blev längre.\nFler började resa för upplevelsen.\nVisionen blev större.\n\nFlavor-Boss hade blivit en destination.',
-    expandableTextEn: 'Flavor-Boss expanded beyond Malmö and opened its first own catering kitchen, Flavor-Boss Kitchen, in Arlöv.\n\nAn anonymous industrial unit was transformed into a vibrant, colourful meeting place. Built with big dreams, small resources and thousands of hours of hard work.\n\n[The opening drew hundreds of visitors.](https://www.facebook.com/watch/?v=756052502866815)\n\nFor the first time, people could step right into the Flavor-Boss world.\n\nShortly after, the journey took an unexpected turn.\n\nThe colourful facade mural was questioned and asked to be removed.\n\nWhat at first looked like a setback instead became one of the finest moments in Flavor-Boss history.\n\nThousands of people.\nNeighbours.\nBusiness owners.\nFollowers from all over Sweden.\n\nThey stood behind the vision.\n\nIt never became just a mural. It became a symbol of the courage to stand out, add colour to everyday life and dare to think differently.\n\nWith support from Företagarna (the Swedish Federation of Business Owners) in Burlöv, the decision was appealed, and the facade was ultimately allowed to stay. What began as a challenge ended in the best possible way,\n\n[[VIDEO]]\n\nwhen Flavor-Boss later got the chance to serve food to the Burlöv municipality. A fitting conclusion that showed dialogue and collaboration are always stronger than conflict.\n\nThat same year, [Patricia was named Young Entrepreneur of the Year](https://www.foretagarna.se/nyheter/blekinge/2024/maj/arets-unga-foretagare-i-burlov/) in Burlöv, a recognition of the courage to think differently and for putting both Flavor-Boss and Burlöv on the map.\n[[IMAGE]]\n\nFlavor-Boss defended its place at the top by [winning the Swedish Street Food Championship](https://www.instagram.com/p/CuY9ZblMM5u/?img_index=1), this time in a new championship and on a new stage.\n[[IMAGE]]\n\nFor the first time, Flavor-Boss also competed in the Nordic Championships, bringing home two new titles: Most Creative Dish and Kids’ Jury Favourite.\n\nThe queues grew longer.\nMore people started travelling for the experience.\nThe vision grew bigger.\n\nFlavor-Boss had become a destination.',
+    expandableTextEn: 'Flavor-Boss expanded beyond Malmö and opened its first own catering kitchen, Flavor-Boss Kitchen, in Arlöv.\n\nAn anonymous industrial unit was transformed into a vibrant, colourful meeting place. Built with big dreams, small resources and thousands of hours of hard work.\n\n[The opening drew hundreds of visitors.](https://www.facebook.com/watch/?v=756052502866815)\n\nFor the first time, people could step right into the Flavor-Boss world.\n\nShortly after, the journey took an unexpected turn.\n\nThe [colourful facade mural](https://www.foretagarna.se/nyheter/blekinge/2023/september/nekat-bygglov-for-fasadmalning/) was questioned and asked to be removed.\n\nWhat at first looked like a setback instead became one of the finest moments in Flavor-Boss history.\n\n[Thousands of people.](https://www.skrivunder.com/flavor-boss_fargglada_fasadmalning_i_arlov_riskeras_att_tas_bort_vi_behover_er_hjalp_att_overklaga_beslutet_for_att_behalla_malningen_sa_vi_kan_stanna_kvar_i_omradet)\nNeighbours.\nBusiness owners.\nFollowers from all over Sweden.\n\nThey stood behind the vision.\n\nIt never became just a mural. It became a symbol of the courage to stand out, add colour to everyday life and dare to think differently.\n\nWith support from Företagarna (the Swedish Federation of Business Owners) in Burlöv, the decision was appealed, and the facade was ultimately allowed to stay. What began as a challenge ended in the best possible way,\n\n[[VIDEO]]\n\nwhen Flavor-Boss later got the chance to serve food to the Burlöv municipality. A fitting conclusion that showed dialogue and collaboration are always stronger than conflict.\n\nThat same year, [Patricia was named Young Entrepreneur of the Year](https://www.foretagarna.se/nyheter/blekinge/2024/maj/arets-unga-foretagare-i-burlov/) in Burlöv, a recognition of the courage to think differently and for [putting both Flavor-Boss and Burlöv on the map](https://www.mynewsdesk.com/se/burlovs_kommun/pressreleases/grattis-aarets-foeretagare-burloev-3317947).\n[[IMAGE]]\n\nFlavor-Boss defended its place at the top by [winning the Swedish Street Food Championship](https://www.instagram.com/p/CuY9ZblMM5u/?img_index=1), this time in a new championship and on a new stage.\n[[IMAGE]]\n\nFor the first time, Flavor-Boss also competed in the Nordic Championships, bringing home two new titles: Most Creative Dish and Kids’ Jury Favourite.\n\nThe queues grew longer.\nMore people started travelling for the experience.\nThe vision grew bigger.\n\nFlavor-Boss had become a destination.',
     expandableVideo: '/videos/skrivning.mp4',
     expandableImages: [img2023aretsunga, img2023sm],
     expandableImageSizes: ['sm', 'md'],
@@ -331,8 +334,8 @@ const years: YearEntry[] = [
     expandableImages: [img2024gravid, img2024ko, img2024tioUnga],
     expandableVideo: '/videos/3000.mp4',
     expandableVideoSize: 'sm',
-    expandableTextSv: 'Precis innan Street Food Festivalen lanserades Flavor-Boss andra foodtruck.\n\nBossen.\n\nHon rullade in direkt på sitt första mästerskap.\n\nFlavor-Boss försvarade titeln och blev ännu en gång Sverigemästare i Streetfood i Malmö.\n[[IMAGE]]\n\nTre dagar senare väntade en helt annan utmaning.\n\nSamma natt som guldet firades väntade en helt annan utmaning, när det landade ett juridiskt [brev från den globala modejätten Hugo Boss](https://tv.aftonbladet.se/video/374830/fick-brev-fraan-hugo-boss-byt-namn). Bara några dagar senare föddes Patricia och familjens andra barn.\n\nIstället för att bara få njuta av framgångarna fick teamet plötsligt [lära sig nästan lika mycket om juridik som om matlagning](https://www.wyz.se/).\n\nMen resan stannade aldrig.\n\nPå Malmöfestivalen växte köerna till flera hundra meter och Flavor-Boss blev det första konceptet att belönas med 5 av 5 stjärnor i Sydsvenskans mattest ”Bong”. Trycket blev större än någon kunnat föreställa sig.\n[[IMAGE]]\n\nSamtidigt utsågs Patricia till en av Sveriges tio främsta unga entreprenörer av Företagarna, blev finalist i Årets Unga Idé (Företagarna).\n[[IMAGE]]\n\nOch hon stod på scen inför 3 000 UF-elever på Sparbanken Arena i Lund för att inspirera nästa generation entreprenörer på ett lekfullt och kreativt sätt.\n[[VIDEO]]\n\nSäsongen avslutades på samma sätt som den började.\n\nFlavor-Boss stod högst upp på pallen ännu en gång och försvarade sin plats i toppen genom att vinna ännu ett Sverigemästerskapet i Streetfood, denna gången när vi landade i Göteborg för första gången.\n\n2024 blev året som bevisade att de största prövningarna ofta kommer precis innan nästa nivå.',
-    expandableTextEn: 'Just before the Street Food Festival, Flavor-Boss launched its second food truck.\n\nBossen.\n\nShe rolled straight into her first championship.\n\nFlavor-Boss defended the title and once again became Swedish Street Food Champion, this time in Malmö.\n[[IMAGE]]\n\nThree days later, a completely different challenge was waiting.\n\nThe same night the gold was celebrated, a legal letter landed from the global fashion giant Hugo Boss. Just a few days later, Patricia and the family’s second child was born.\n\nInstead of simply enjoying the success, the team suddenly had to learn almost as much about law as about cooking.\n\nBut the journey never stopped.\n\nAt Malmöfestivalen, the queues grew to several hundred meters, and Flavor-Boss became the first concept to be awarded 5 out of 5 stars in Sydsvenskan’s food review “Bong.” The pressure became bigger than anyone could have imagined.\n[[IMAGE]]\n\nAt the same time, Patricia was named one of Sweden’s top ten young entrepreneurs by Företagarna, and became a finalist for Young Idea of the Year (Företagarna).\n[[IMAGE]]\n\nShe also took the stage in front of 3,000 student entrepreneurs at Sparbanken Arena in Lund to inspire the next generation of entrepreneurs in a playful and creative way.\n[[VIDEO]]\n\nThe season ended the same way it began.\n\nFlavor-Boss stood at the very top of the podium once again, defending its place at the top by winning yet another Swedish Street Food Championship, this time landing in Gothenburg for the first time.\n\n2024 became the year that proved the biggest trials often come right before the next level.',
+    expandableTextSv: 'Precis innan Street Food Festivalen lanserades Flavor-Boss andra foodtruck.\n\nBossen.\n\nHon rullade in direkt på sitt första mästerskap.\n\nFlavor-Boss försvarade titeln och blev ännu en gång Sverigemästare i Streetfood i Malmö.\n[[IMAGE]]\n\nSamma natt som guldet firades väntade en helt annan utmaning, när det landade ett juridiskt [brev från den globala modejätten Hugo Boss](https://tv.aftonbladet.se/video/374830/fick-brev-fraan-hugo-boss-byt-namn). Bara några dagar senare föddes Patricia och familjens andra barn.\n\nIstället för att bara få njuta av framgångarna fick teamet plötsligt [lära sig nästan lika mycket om juridik som om matlagning](https://www.wyz.se/).\n\nMen resan stannade aldrig.\n\nPå Malmöfestivalen växte köerna till flera hundra meter och Flavor-Boss blev det första konceptet att belönas med 5 av 5 stjärnor i Sydsvenskans mattest ”Bong”. Trycket blev större än någon kunnat föreställa sig.\n[[IMAGE]]\n\nSamtidigt utsågs Patricia till en av Sveriges tio främsta unga entreprenörer av Företagarna, blev finalist i Årets Unga Idé (Företagarna).\n[[IMAGE]]\n\nOch hon stod på scen inför 3 000 UF-elever på Sparbanken Arena i Lund för att inspirera nästa generation entreprenörer på ett lekfullt och kreativt sätt.\n[[VIDEO]]\n\nSäsongen avslutades på samma sätt som den började.\n\nFlavor-Boss stod högst upp på pallen ännu en gång och försvarade sin plats i toppen genom att vinna ännu ett Sverigemästerskapet i Streetfood, denna gången när vi landade i Göteborg för första gången.\n\n2024 blev året som bevisade att de största prövningarna ofta kommer precis innan nästa nivå.',
+    expandableTextEn: 'Just before the Street Food Festival, Flavor-Boss launched its second food truck.\n\nBossen.\n\nShe rolled straight into her first championship.\n\nFlavor-Boss defended the title and once again became Swedish Street Food Champion, this time in Malmö.\n[[IMAGE]]\n\nThe same night the gold was celebrated, a legal [letter from the global fashion giant Hugo Boss](https://tv.aftonbladet.se/video/374830/fick-brev-fraan-hugo-boss-byt-namn) landed. Just a few days later, Patricia and the family’s second child was born.\n\nInstead of simply enjoying the success, the team suddenly had to [learn almost as much about law](https://www.wyz.se/) as about cooking.\n\nBut the journey never stopped.\n\nAt Malmöfestivalen, the queues grew to several hundred meters, and Flavor-Boss became the first concept to be awarded 5 out of 5 stars in Sydsvenskan’s food review “Bong.” The pressure became bigger than anyone could have imagined.\n[[IMAGE]]\n\nAt the same time, Patricia was named one of Sweden’s top ten young entrepreneurs by Företagarna, and became a finalist for Young Idea of the Year (Företagarna).\n[[IMAGE]]\n\nShe also took the stage in front of 3,000 student entrepreneurs at Sparbanken Arena in Lund to inspire the next generation of entrepreneurs in a playful and creative way.\n[[VIDEO]]\n\nThe season ended the same way it began.\n\nFlavor-Boss stood at the very top of the podium once again, defending its place at the top by winning yet another Swedish Street Food Championship, this time landing in Gothenburg for the first time.\n\n2024 became the year that proved the biggest trials often come right before the next level.',
     sources: [
       {
         url: 'https://tv.aftonbladet.se/video/374830/fick-brev-fraan-hugo-boss-byt-namn',
@@ -403,42 +406,99 @@ const years: YearEntry[] = [
 
 type TimelineJourneyProps = {
   initialYear?: string;
+  /** Called with the year label whenever the visible slide changes. */
+  onYearChange?: (year: string) => void;
 };
 
-const TimelineJourney = ({ initialYear }: TimelineJourneyProps = {}) => {
-  const initialIndex = initialYear
-    ? Math.max(0, years.findIndex((y) => y.year === initialYear))
-    : 0;
+// eslint-disable-next-line react-refresh/only-export-components
+export const JOURNEY_DATA = years;
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const JOURNEY_YEARS: readonly string[] = years.map((y) => y.year);
+
+const TimelineJourney = ({ initialYear, onYearChange }: TimelineJourneyProps = {}) => {
+  const found = findYearIndex(JOURNEY_YEARS, initialYear);
+  const initialIndex = found >= 0 ? found : 0;
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const prevIndexRef = useRef<number>(initialIndex);
   const [fromIndex, setFromIndex] = useState<number>(initialIndex);
   const { t } = useLanguage();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const lockRef = useRef(createTransitionLock());
+  const firstRenderRef = useRef(true);
+
+  const safeIndex = clampIndex(currentIndex, years.length);
+  const current = years[safeIndex];
+  const from = years[clampIndex(fromIndex, years.length)];
+
+  const unlock = () => lockRef.current.unlock();
+
+  // Ignore further navigation until the outgoing slide has finished exiting
+  // (AnimatePresence mode="wait" keeps the old slide clickable meanwhile).
+  const lock = () => lockRef.current.lock();
 
   useEffect(() => {
-    return () => {
-      prevIndexRef.current = currentIndex;
+    const l = lockRef.current;
+    return () => l.dispose();
+  }, []);
+
+  const step = (delta: 1 | -1) => {
+    if (lockRef.current.isLocked()) return;
+    const target = clampIndex(safeIndex + delta, years.length);
+    if (target === safeIndex) return;
+    lock();
+    setFromIndex(safeIndex);
+    setCurrentIndex((prev) => clampIndex(clampIndex(prev, years.length) + delta, years.length));
+  };
+  const goNext = () => step(1);
+  const goPrev = () => step(-1);
+
+  // Keep the URL in sync, and move focus to a stable element after a slide change.
+  useEffect(() => {
+    onYearChange?.(current.year);
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+    rootRef.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current.year]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO'].includes(target.tagName) ||
+          target.closest('[role="slider"]'))
+      ) return;
+      // Only act once the slide controls are shown (not during the intro phases).
+      if (!rootRef.current?.querySelector('[data-journey-content]')) return;
+      if (e.key === 'ArrowRight') goNext();
+      else if (e.key === 'ArrowLeft') goPrev();
     };
-  }, [currentIndex]);
-
-  const goNext = () => {
-    if (currentIndex < years.length - 1) {
-      setFromIndex(currentIndex);
-      setCurrentIndex((prev) => prev + 1);
-    }
-  };
-
-  const goPrev = () => {
-    if (currentIndex > 0) {
-      setFromIndex(currentIndex);
-      setCurrentIndex((prev) => prev - 1);
-    }
-  };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
-    <div className="fixed inset-0 overflow-hidden">
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      aria-label={t('Vårt Äventyr', 'Our Adventure')}
+      className="fixed inset-0 overflow-hidden outline-none"
+    >
       {/* Top scrim: sits above scrolling slide content but below the fixed nav
           buttons, so any content that scrolls up (text, image, anything) fades
           out before it reaches the buttons instead of visually colliding with them. */}
+      {/* Announces the slide after the focus move (the root div has no role). */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {current.titleSv
+          ? `${current.year} — ${t(current.titleSv, current.titleEn ?? current.titleSv)}`
+          : current.year}
+      </div>
       <div className="fixed top-0 left-0 right-0 h-28 md:h-32 z-40 pointer-events-none bg-gradient-to-b from-black/85 via-black/55 to-transparent" />
 
       {/* Floating navigation: back to Home — gives the user a way out of the immersive view */}
@@ -450,46 +510,46 @@ const TimelineJourney = ({ initialYear }: TimelineJourneyProps = {}) => {
         <Home className="w-4 h-4" />
         {t('Hem', 'Home')}
       </Link>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={unlock}>
         <YearPage
-          key={years[currentIndex].year}
-          year={years[currentIndex].year}
-          description={t(years[currentIndex].sv, years[currentIndex].en)}
-          title={years[currentIndex].titleSv ? t(years[currentIndex].titleSv!, years[currentIndex].titleEn!) : undefined}
-          gradient={years[currentIndex].gradient}
-          accentColor={years[currentIndex].accentColor}
-          pattern={years[currentIndex].pattern}
-          layout={years[currentIndex].layout}
-          uniformText={years[currentIndex].uniformText}
-          bodyBackline={years[currentIndex].bodyBackline}
-          centerVertically={years[currentIndex].centerVertically}
-          leftAlignedContent={years[currentIndex].leftAlignedContent}
-          yearIndex={currentIndex}
+          key={current.year}
+          year={current.year}
+          description={t(current.sv, current.en)}
+          title={current.titleSv ? t(current.titleSv, current.titleEn ?? current.titleSv) : undefined}
+          gradient={current.gradient}
+          accentColor={current.accentColor}
+          pattern={current.pattern}
+          layout={current.layout}
+          uniformText={current.uniformText}
+          bodyBackline={current.bodyBackline}
+          centerVertically={current.centerVertically}
+          leftAlignedContent={current.leftAlignedContent}
+          yearIndex={safeIndex}
           totalYears={years.length}
-          fromIndex={fromIndex}
-          fromYear={years[fromIndex].year}
-          onNext={currentIndex < years.length - 1 ? goNext : undefined}
-          onPrev={currentIndex > 0 ? goPrev : undefined}
-          images={years[currentIndex].images}
-          extraText={years[currentIndex].extraTextSv ? t(years[currentIndex].extraTextSv!, years[currentIndex].extraTextEn!) : undefined}
-          expandableText={years[currentIndex].expandableTextSv ? t(years[currentIndex].expandableTextSv!, years[currentIndex].expandableTextEn!) : undefined}
-          sources={years[currentIndex].sources?.map((s) => ({
+          fromIndex={clampIndex(fromIndex, years.length)}
+          fromYear={from.year}
+          onNext={safeIndex < years.length - 1 ? goNext : undefined}
+          onPrev={safeIndex > 0 ? goPrev : undefined}
+          images={current.images}
+          extraText={current.extraTextSv ? t(current.extraTextSv, current.extraTextEn ?? current.extraTextSv) : undefined}
+          expandableText={current.expandableTextSv ? t(current.expandableTextSv, current.expandableTextEn ?? current.expandableTextSv) : undefined}
+          sources={current.sources?.map((s) => ({
             url: s.url,
             label: t(s.labelSv, s.labelEn),
           }))}
-          isFinale={years[currentIndex].isFinale}
-          inlineNext={years[currentIndex].inlineNext}
-          expandableImage={years[currentIndex].expandableImage}
-          expandableImages={years[currentIndex].expandableImages}
-          expandableImageSizes={years[currentIndex].expandableImageSizes}
-          expandableVideo={years[currentIndex].expandableVideo}
-          expandableVideoSize={years[currentIndex].expandableVideoSize}
-          bodyVideo={years[currentIndex].bodyVideo}
-          bodyImages={years[currentIndex].bodyImages}
-          headerImage={years[currentIndex].headerImage}
-          headerImageAlt={years[currentIndex].headerImageAlt}
-          headerImageDesktopSide={years[currentIndex].headerImageDesktopSide}
-          headerImageOriginalRatio={years[currentIndex].headerImageOriginalRatio}
+          isFinale={current.isFinale}
+          inlineNext={current.inlineNext}
+          expandableImage={current.expandableImage}
+          expandableImages={current.expandableImages}
+          expandableImageSizes={current.expandableImageSizes}
+          expandableVideo={current.expandableVideo}
+          expandableVideoSize={current.expandableVideoSize}
+          bodyVideo={current.bodyVideo}
+          bodyImages={current.bodyImages}
+          headerImage={current.headerImage}
+          headerImageAlt={current.headerImageAlt ? t(current.headerImageAlt, current.headerImageAltEn ?? current.headerImageAlt) : undefined}
+          headerImageDesktopSide={current.headerImageDesktopSide}
+          headerImageOriginalRatio={current.headerImageOriginalRatio}
         />
       </AnimatePresence>
     </div>

@@ -1,27 +1,20 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useModalFocus } from '@/hooks/useModalFocus';
+import { lockScroll } from '@/lib/scrollLock';
+import { PostRejectedError } from '@/lib/postJson';
+import { requestIdFor, type RequestIdState } from '@/lib/requestId';
+import { useState, useEffect, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import SEOHead from '@/components/SEOHead';
 import {
   Trophy, Plus, Minus, ShoppingBasket, X, ArrowRight, Send, Award,
-  User, Users, Crown, Drama, MapPin, Truck, LayoutGrid, Wrench, Utensils, Info, Check, Cookie, Boxes, Sparkles,
+  Crown, Truck, Utensils, Check, Cookie, Boxes, Sparkles,
   Image as ImageIcon, Download, ChevronDown,
 } from 'lucide-react';
 import cateringData from '@/data/cateringItems.json';
 import { cateringSections } from '@/data/cateringMenuStructured';
-import { movedCateringSectionIds } from '@/components/CateringExtras';
-import journeyPalm from '@/assets/journey/pattern-palm.png';
-import journeyBurst from '@/assets/journey/pattern-burst.png';
-import journeyMask from '@/assets/journey/pattern-mask.webp';
-import journeyTribal from '@/assets/journey/pattern-tribal.png';
-import journeyZigzag from '@/assets/journey/pattern-zigzag.png';
-import journeySun from '@/assets/journey/pattern-sun.png';
-import journeyDancer from '@/assets/journey/pattern-dancer.webp';
-import journeyWave1 from '@/assets/journey/pattern-wave1.webp';
-import journeyNote from '@/assets/journey/pattern-note.webp';
-import journeyHut from '@/assets/journey/pattern-hut.webp';
 import patternWhiteImg from '@/assets/pattern-white.png';
 import patternOrangeImg from '@/assets/pattern-orange.webp';
 import patternGreenImg from '@/assets/pattern-green.webp';
@@ -29,17 +22,12 @@ import menuFlavorBoxImg from '@/assets/menu-flavor-box.webp';
 import menuSamosaBoxImg from '@/assets/menu-samosa-box.webp';
 import menuSweetFlavorsDeluxeAsset from '@/assets/menu-sweet-flavors-deluxe.webp';
 import menuCarousel1 from '@/assets/menu-carousel-1.webp';
-import menuCarousel2 from '@/assets/menu-carousel-2.webp';
 import menuCarousel3 from '@/assets/menu-carousel-3.webp';
 import menuCarousel4 from '@/assets/menu-carousel-4.webp';
 import cateringHeroMobileAsset from '@/assets/catering-hero-mobile-v2.webp';
-import menuCarousel5 from '@/assets/menu-carousel-5.webp';
-import menuCarousel6 from '@/assets/menu-carousel-6.webp';
-import menuCarousel7 from '@/assets/menu-carousel-7.webp';
 import cateringHeroLeftAsset from '@/assets/catering-hero-left.webp';
 import cateringHeroMiddleAsset from '@/assets/catering-hero-middle.webp';
 import cateringHeroRightAsset from '@/assets/catering-hero-right.webp';
-import grillWingsFire from '@/assets/grill-wings-fire.webp';
 import cateringNavBuffeAsset from '@/assets/catering-nav-buffe.webp';
 import cateringNavBulk from '@/assets/catering-nav-bulk.webp';
 import cateringNavPaketAsset from '@/assets/catering-nav-paket.webp';
@@ -49,38 +37,37 @@ import cateringNavEntertainmentAsset from '@/assets/catering-nav-entertainment.w
 import cateringNavDecorationAsset from '@/assets/catering-nav-decoration-v2.webp';
 import cateringCardFlavorbox from '@/assets/catering-card-flavorbox.webp';
 import cateringCardSnackbox from '@/assets/catering-card-snackbox.webp';
-import cateringCardJerkbox from '@/assets/catering-card-jerkbox.webp';
 import cateringSamosaMikatéSnackAsset from '@/assets/catering-samosa-mikate-snack.webp';
 import cateringCardSamosaPackAsset from '@/assets/catering-card-samosa-pack.webp';
 import jerkWrapIcon from '@/assets/jerk-wrap-icon.webp';
-import snackBoxBrochure from '@/assets/snack-box-brochure.pdf.asset.json';
-import cateringSnackboxCornAsset from '@/assets/catering-snackbox-corn.png.asset.json';
+// The snack-box brochure lives in /public/brochures like all the other PDFs.
+const SNACK_BOX_BROCHURE_URL = '/brochures/14_FB_SnackBox_A5_2026_Dig.pdf';
+import cateringSnackboxCornImg from '@/assets/catering-snackbox-corn.webp';
 import cateringMikatéPackAsset from '@/assets/catering-mikate-pack.webp';
 import cateringMikatéPhotoAsset from '@/assets/catering-mikate-photo.webp';
 import cateringLogisticsNavAsset from '@/assets/catering-logistics-nav.webp';
 import jerkBoxPlateAsset from '@/assets/jerk-box-plate.webp';
-import decorationLightAsset from '@/assets/decoration-light.png.asset.json';
-import { useCateringBasket } from '@/hooks/useCateringBasket';
+import decorationLightImg from '@/assets/catering-nav-decoration-v2.webp';
+import {
+  useCateringBasket, getLineTotal, submitOffer, parseQtyTyping, qtyOnBlur, MAX_QTY, MIN_ORDER_VALUE, EMPTY_OFFER_FORM, isOfferFormValid, newRequestId, trimFields, MAX_GUESTS,
+  type OfferEntry, type OfferForm,
+} from '@/hooks/useCateringBasket';
+import { localDateString } from '@/lib/localDate';
 
 const CARD_IMAGE_BY_ID: Record<string, string> = {
   flavorbox: cateringCardFlavorbox,
   snack_box: cateringCardSnackbox,
-  snack_box_with_corn: cateringSnackboxCornAsset.url,
+  snack_box_with_corn: cateringSnackboxCornImg,
   jerk_box: jerkBoxPlateAsset,
   sweet_flavors_mikate: cateringMikatéPhotoAsset,
   samosa_mikate_snack: cateringSamosaMikatéSnackAsset,
   samosa_pack: cateringCardSamosaPackAsset,
   mikate_pack: cateringMikatéPackAsset,
-  decoration_light: decorationLightAsset.url,
+  decoration_light: decorationLightImg,
 };
 
 // Per-image zoom to crop transparent/empty edges baked into the asset
 const CARD_IMAGE_SCALE: Record<string, string> = {};
-import grillExtra1 from '@/assets/grill-extra-1.webp';
-import grillExtra2 from '@/assets/grill-extra-2.webp';
-import grillExtra3 from '@/assets/grill-extra-3.webp';
-import grillExtra4 from '@/assets/grill-extra-4.webp';
-import grillExtra5 from '@/assets/grill-extra-5.webp';
 
 const hungerCarouselImages = [
   menuCarousel3, menuCarousel4,
@@ -139,7 +126,6 @@ type CateringItem = {
   count: number;
   item_description: string;
 };
-const MIN_ORDER_VALUE = 4500;
 
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
@@ -193,28 +179,719 @@ const floatingPatterns = [
   { src: patternDancer4, size: 120, x: '44%', y: '24%', delay: 0.15 },
 ];
 
-const dramaticFade = {
-  initial: { opacity: 0, y: 60, scale: 0.95 },
-  whileInView: { opacity: 1, y: 0, scale: 1 },
-  viewport: { once: true, amount: 0.2 },
-  transition: { duration: 0.8, ease: [0.25, 1, 0.5, 1] as const },
+// Brochure download is intentionally hidden from users; flip to true to re-enable.
+const SHOW_BROCHURE = false;
+
+type CardData = import('@/data/cateringMenuStructured').CardData;
+type BasketApi = Pick<ReturnType<typeof useCateringBasket>, 'quantities' | 'setQty' | 'inc' | 'dec'>;
+
+// Per-item quantity caps come from the menu data (maxQty) and are enforced in
+// useCateringBasket, so the number input and the + buttons share one rule.
+// Categories that cannot be bought on this page; their nav links lead to the booking inquiry.
+const movedCateringSectionIds = ['bulk', 'packages', 'experiences', 'decoration', 'entertainment', 'staff', 'logistics'];
+
+const QTY_LIMITS: Record<string, number> = Object.fromEntries(
+  cateringSections.flatMap(s => s.cards).filter(c => c.maxQty != null).map(c => [c.id, c.maxQty as number]),
+);
+// Localised names for the basket UI. The payload keeps the Swedish display_name.
+const NAME_BY_ID: Record<string, { sv: string; en: string }> = Object.fromEntries(
+  cateringSections.flatMap(s => s.cards).map(c => [c.id, c.name]),
+);
+
+const peopleify = (txt: string) =>
+  txt
+    .replace(/\bportioner\b/gi, 'personer')
+    .replace(/\bportions\b/gi, 'people')
+    .replace(/\bportion\b/gi, 'person');
+
+const QTY_INPUT_RESET = '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
+
+// Number box that keeps an in-progress string. Empty or "0" while typing never
+// changes the basket; the value is committed on blur / Enter.
+const QtyInput = ({
+  id, name, qty, max, onSet, className,
+}: {
+  id: string; name: string; qty: number; max?: number; onSet: (id: string, n: number) => void; className: string;
+}) => {
+  const { t } = useLanguage();
+  const [draft, setDraft] = useState<string | null>(null);
+  const cap = Math.min(max ?? MAX_QTY, MAX_QTY);
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={0}
+      max={cap}
+      value={draft ?? String(qty)}
+      aria-label={`${t('Antal', 'Quantity')}: ${name}`}
+      onChange={e => {
+        const r = parseQtyTyping(e.target.value, cap);
+        if (!r) return;
+        if (r.commit !== null) onSet(id, r.commit);
+        setDraft(r.draft);
+      }}
+      onBlur={() => {
+        const n = qtyOnBlur(draft);
+        if (n !== null) onSet(id, n);
+        setDraft(null);
+      }}
+      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+      className={`${className} ${QTY_INPUT_RESET}`}
+    />
+  );
 };
 
-const staggerItem = {
-  initial: { opacity: 0, x: -20 },
-  whileInView: { opacity: 1, x: 0 },
-  viewport: { once: true, amount: 0.3 },
+const QtySelector = ({
+  id, name, qty, max, onSet, onInc, onDec, compact = false,
+}: {
+  id: string; name: string; qty: number; max?: number;
+  onSet: (id: string, n: number) => void; onInc: (id: string) => void; onDec: (id: string) => void; compact?: boolean;
+}) => {
+  const { t } = useLanguage();
+  const atMax = qty >= Math.min(max ?? MAX_QTY, MAX_QTY);
+  const sz = compact ? 'w-7 h-7' : 'w-9 h-9';
+  const ic = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
+  const num = compact ? 'text-sm min-w-6' : 'text-lg min-w-8';
+  return (
+    <div className={`flex items-center justify-center gap-2 ${compact ? '' : 'pt-2 mt-1'}`}>
+      <button
+        type="button"
+        onClick={() => onDec(id)}
+        disabled={qty === 0}
+        aria-label={`${t('Minska antal', 'Decrease quantity')}: ${name}`}
+        className={`${sz} rounded-full bg-white/15 border border-white/30 text-white backdrop-blur-md flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/25 transition`}
+      >
+        <Minus className={ic} />
+      </button>
+      <QtyInput
+        id={id}
+        name={name}
+        qty={qty}
+        max={max}
+        onSet={onSet}
+        className={`font-display font-extrabold text-white ${num} w-14 text-center tabular-nums bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-white rounded`}
+      />
+      <button
+        type="button"
+        onClick={() => onInc(id)}
+        disabled={atMax}
+        aria-label={`${t('Öka antal', 'Increase quantity')}: ${name}`}
+        className={`${sz} rounded-full bg-primary text-primary-foreground border border-white/30 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-accent transition`}
+      >
+        <Plus className={ic} />
+      </button>
+    </div>
+  );
+};
+
+// Modal shell: role=dialog; focus handling (move in, Tab trap, inert background,
+// Escape stack, focus restore) comes from useModalFocus. Mount only while open.
+const DialogShell = ({
+  labelledBy, onClose, closeOnBackdrop = true, panelClassName, children,
+}: {
+  labelledBy: string; onClose: () => void; closeOnBackdrop?: boolean; panelClassName: string; children: ReactNode;
+}) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useModalFocus(true, panelRef, () => onCloseRef.current());
+  useEffect(() => lockScroll(), []);
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      onMouseDown={e => { if (closeOnBackdrop && e.target === e.currentTarget) onCloseRef.current(); }}
+    >
+      <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        tabIndex={-1}
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className={panelClassName}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+// ── Airy item renderer (unified for every catering section) ──────────
+// Brochures available in /public/sources (same source folder used on the
+// Helhetsupplevelse page). Per-item overrides take precedence; otherwise
+// a section-level default brochure is used.
+const BROCHURE_BY_SECTION: Record<string, { url: string; name: string } | undefined> = {
+  boxes: { url: '/sources/03_FB_CateringBuffeupplevelseA5_Q1_2026_1.webp', name: 'Flavor-Boss-Catering-Buffe.png' },
+  bulk: { url: '/sources/ta_med_dig_flavorn_hem.webp', name: 'Flavor-Boss-Take-Home.png' },
+  packages: { url: '/sources/05_FB_LightCateringExp_A5_1.webp', name: 'Flavor-Boss-Light-Catering.png' },
+  decoration: { url: '/sources/Dekorations_upplevelse.webp', name: 'Flavor-Boss-Dekoration.png' },
+  entertainment: { url: '/sources/dj_paket.webp', name: 'Flavor-Boss-DJ-Paket.png' },
+  experiences: { url: '/sources/05_FB_LightCateringExp_A5_1.webp', name: 'Flavor-Boss-Light-Catering.png' },
+  snacks: { url: '/sources/add_something_sweet.webp', name: 'Flavor-Boss-Sweet-Mikaté.png' },
+};
+const BROCHURE_BY_ITEM: Record<string, { url: string; name: string }> = {
+  flavorbox: { url: '/sources/Flavor_box.webp', name: 'Flavor-Boss-Flavor-Box.png' },
+  snack_box: { url: SNACK_BOX_BROCHURE_URL, name: 'Flavor-Boss-Snack-Box.pdf' },
+  snack_box_with_corn: { url: SNACK_BOX_BROCHURE_URL, name: 'Flavor-Boss-Snack-Box.pdf' },
+  sweet_flavors_mikate: { url: '/sources/add_something_sweet.webp', name: 'Flavor-Boss-Sweet-Mikaté.png' },
+  samosa_mikate_snack: { url: '/sources/samosa-mikate-brochure.webp', name: 'Flavor-Boss-Samosa-Mikaté.png' },
+  samosa_pack: { url: '/sources/samosa-mikate-brochure.webp', name: 'Flavor-Boss-Samosa-Mikaté.png' },
+  food_truck_base: { url: '/sources/food_truck_upplevelse.webp', name: 'Flavor-Boss-Foodtruck.png' },
+  grill_experience_base: { url: '/sources/grillupplevelse.webp', name: 'Flavor-Boss-Grill.png' },
+  flavor_booze_truck_base: { url: '/sources/09_FB_FlavorBoozeTruck_A5_Q1_2026_1.webp', name: 'Flavor-Boss-Booze-Truck.png' },
+};
+
+const AiryItem = ({
+  card,
+  sectionId,
+  featured = false,
+  imageOverlay,
+  basket,
+}: {
+  card: CardData;
+  sectionId: string;
+  featured?: boolean;
+  imageOverlay?: ReactNode;
+  basket: BasketApi;
+}) => {
+  const { t, lang } = useLanguage();
+  const pickL = (s: { sv: string; en: string }) => (lang === 'sv' ? s.sv : s.en);
+  const { quantities, setQty, inc, dec } = basket;
+  const [open, setOpen] = useState(false);
+  const qty = quantities[card.id] || 0;
+  const brochure = BROCHURE_BY_ITEM[card.id] || BROCHURE_BY_SECTION[sectionId];
+
+  const hasIncluded = card.twoColumn && card.twoColumn.included.length > 0;
+  const hasAddons = card.twoColumn && card.twoColumn.addons.length > 0;
+  const hasDetails =
+    (card.hero && card.hero.length > 0) ||
+    (card.servedWith && card.servedWith.length > 0) ||
+    (card.contents && card.contents.length > 0) ||
+    hasIncluded || hasAddons ||
+    !!card.infoNote || !!card.rightFor || !!card.smallNote || !!card.allergens;
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.5 }}
+      className={featured
+        ? "relative grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-10 p-5 md:p-8 rounded-3xl bg-gradient-to-br from-white/10 to-white/[0.02] ring-1 ring-white/20 shadow-[0_20px_60px_-20px_rgba(232,24,109,0.35)]"
+        : "flex flex-col gap-5"}
+    >
+      {/* 4x Streetfood Vinnare tag removed per request */}
+      {/* Image placeholder */}
+      <div className={`relative w-full ${featured ? 'md:col-span-3 aspect-[4/3] md:aspect-[4/3]' : 'aspect-[4/3]'} rounded-2xl overflow-hidden ring-1 ring-white/15 bg-neutral-700`}>
+        {CARD_IMAGE_BY_ID[card.id] ? (
+          <img
+            src={CARD_IMAGE_BY_ID[card.id]}
+            alt={pickL(card.name)}
+            loading="eager"
+            className={`absolute inset-0 w-full h-full object-cover ${CARD_IMAGE_SCALE[card.id] ?? ''}`}
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/40">
+            <ImageIcon className="w-10 h-10" />
+            <span className="text-[10px] uppercase tracking-wider font-bold">{t('Bild kommer', 'Image coming')}</span>
+          </div>
+        )}
+        {card.awardTag && CARD_IMAGE_BY_ID[card.id] && (
+          <span
+            className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 text-[10px] md:text-xs uppercase tracking-wider font-extrabold text-white px-3 py-1.5 rounded-full shadow-lg"
+            style={{ backgroundImage: 'linear-gradient(135deg, #ff632b 0%, #E8186D 100%)' }}
+          >
+            <Award className="w-3.5 h-3.5" />
+            {pickL(card.awardTag)}
+          </span>
+        )}
+        {qty > 0 && (
+          <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold rounded-full min-w-7 h-7 px-2 flex items-center justify-center shadow-lg">
+            ×{qty}
+          </span>
+        )}
+        {imageOverlay}
+      </div>
+
+      <div className={featured ? "md:col-span-2 flex flex-col gap-5" : "contents"}>
+      {card.awardTag && !CARD_IMAGE_BY_ID[card.id] && (
+        <span
+          className="self-start inline-flex items-center gap-1.5 text-[10px] md:text-xs uppercase tracking-wider font-extrabold text-white px-3 py-1.5 rounded-full shadow-lg"
+          style={{ backgroundImage: 'linear-gradient(135deg, #ff632b 0%, #E8186D 100%)' }}
+        >
+          <Award className="w-3.5 h-3.5" />
+          {pickL(card.awardTag)}
+        </span>
+      )}
+      {/* Floating title */}
+      <h4 className={`font-display font-extrabold uppercase text-white leading-tight drop-shadow ${featured ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl'}`}>
+        {pickL(card.name)}
+      </h4>
+
+      {/* Floating description */}
+      <motion.div
+        animate={{ opacity: open ? 0 : 1, height: open ? 0 : 'auto', marginBottom: open ? 0 : undefined }}
+        initial={false}
+        transition={{ duration: 0.25, ease: 'easeInOut' }}
+        style={{ overflow: 'hidden' }}
+        className="flex flex-col gap-2"
+      >
+        <p className="text-white/85 text-sm md:text-base leading-relaxed">
+          {pickL(card.tagline)}
+        </p>
+        {card.tagline2 && (
+          <p className="text-white/85 text-sm md:text-base leading-relaxed">
+            {pickL(card.tagline2)}
+          </p>
+        )}
+      </motion.div>
+
+      {/* Läs mer toggle */}
+      {hasDetails && (
+        <div>
+          <button
+            type="button"
+            onClick={() => setOpen(o => !o)}
+            className="inline-flex items-center gap-1.5 text-white/90 text-sm font-medium underline underline-offset-4 decoration-white/50 hover:decoration-white transition"
+            aria-expanded={open}
+          >
+            {open ? t('Visa mindre', 'Show less') : t('Läs mer', 'Read more')}
+            <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+
+          {open && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="mt-4 flex flex-col gap-4 text-white/85"
+            >
+              {card.hero && card.hero.length > 0 && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {card.heroLabel ? pickL(card.heroLabel) : t('I fokus', 'Featured')}
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    {card.hero.map((h, i) => (
+                      <li key={i} className="flex flex-col gap-1.5">
+                        <div className="text-white text-[15px] flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block" />
+                          {pickL(h)}
+                        </div>
+                        {card.heroSeparatorLabel && i < card.hero!.length - 1 && (
+                          <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 pl-3.5">
+                            {pickL(card.heroSeparatorLabel)}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {card.servedWith && card.servedWith.length > 0 && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {card.servedWithLabel ? pickL(card.servedWithLabel) : t('Serveras med', 'Served with')}
+                  </p>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {card.servedWith.map((p, i) => (
+                      <li key={i} className="flex gap-2 items-start leading-snug">
+                        <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
+                        {pickL(p)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {card.extraSection && card.extraSection.items.length > 0 && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {pickL(card.extraSection.label)}
+                  </p>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {card.extraSection.items.map((p, i) => (
+                      <li key={i} className="flex gap-2 items-start leading-snug">
+                        <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
+                        {pickL(p)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {hasIncluded && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {t('Ingår', 'Included')}
+                  </p>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {card.twoColumn!.included.map((c, i) => (
+                      <li key={i} className="flex gap-2 items-start leading-snug">
+                        <Check className="w-3.5 h-3.5 mt-1 text-secondary flex-shrink-0" />
+                        {peopleify(pickL(c))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {hasAddons && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {t('Tillägg', 'Add on')}
+                  </p>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {card.twoColumn!.addons.map((c, i) => (
+                      <li key={i} className="flex gap-2 items-start leading-snug">
+                        <Plus className="w-3.5 h-3.5 mt-1 text-accent flex-shrink-0" />
+                        {peopleify(pickL(c))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {card.contents && card.contents.length > 0 && !hasIncluded && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {t('Innehåller', 'Includes')}
+                  </p>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {card.contents.map((c, i) => (
+                      <li key={i} className="flex gap-2 items-start leading-snug">
+                        <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
+                        {peopleify(pickL(c))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {card.infoNote && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {t('Bra att veta', 'Good to know')}
+                  </p>
+                  <p className="text-sm leading-relaxed">{peopleify(pickL(card.infoNote))}</p>
+                </div>
+              )}
+
+              {card.rightFor && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {t('Passar för', 'Right for')}
+                  </p>
+                  <p className="text-sm italic leading-relaxed">{pickL(card.rightFor)}</p>
+                </div>
+              )}
+
+              {card.smallNote && (
+                <p className="text-white/60 text-xs italic leading-snug">{peopleify(pickL(card.smallNote))}</p>
+              )}
+
+              {card.allergens && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
+                    {t('Allergener:', 'Allergens:')}
+                  </p>
+                  <p className="text-white/70 text-xs leading-snug whitespace-pre-line">{pickL(card.allergens)}</p>
+                </div>
+              )}
+
+              {/* Brochure download intentionally hidden from users; keep code for future re-enable. */}
+              {SHOW_BROCHURE && brochure && (
+                <a
+                  href={brochure.url}
+                  download={brochure.name}
+                  className="inline-flex items-center gap-2 self-start text-white text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-full border border-white/30 hover:bg-white/10 transition"
+                >
+                  <Download className="w-4 h-4" />
+                  {t('Ladda ner broschyr', 'Download brochure')}
+                </a>
+              )}
+            </motion.div>
+          )}
+        </div>
+      )}
+
+      {/* Quantity controls */}
+      <div className="pt-1">
+        <QtySelector id={card.id} name={pickL(card.name)} qty={qty} max={card.maxQty} onSet={setQty} onInc={inc} onDec={dec} />
+      </div>
+      </div>
+    </motion.article>
+  );
+};
+
+
+const SnackBoxToggle = ({
+  plain,
+  corn,
+  sectionId,
+  basket,
+}: {
+  plain: CardData;
+  corn: CardData;
+  sectionId: string;
+  basket: BasketApi;
+}) => {
+  const { t } = useLanguage();
+  const [withCorn, setWithCorn] = useState(false);
+  const active = withCorn ? corn : plain;
+  return (
+    <AiryItem
+      basket={basket}
+      card={active}
+      sectionId={sectionId}
+      imageOverlay={(
+        <div className="absolute inset-x-3 bottom-3 z-10">
+          <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/25 bg-black/50 p-1 shadow-lg backdrop-blur-md">
+            <button
+              type="button"
+              aria-pressed={!withCorn}
+              onClick={() => setWithCorn(false)}
+              className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider transition md:text-xs ${
+                !withCorn ? 'bg-white text-neutral-900 shadow' : 'text-white/85 hover:text-white'
+              }`}
+            >
+              {t('Utan majs', 'No corn')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={withCorn}
+              onClick={() => setWithCorn(true)}
+              className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider transition md:text-xs ${
+                withCorn ? 'bg-white text-neutral-900 shadow' : 'text-white/85 hover:text-white'
+              }`}
+            >
+              {t('Med majs', 'With corn')}
+            </button>
+          </div>
+        </div>
+      )}
+    />
+  );
+};
+
+type CheckoutDialogProps = {
+  entries: OfferEntry[];
+  orderTotal: number;
+  draftRef: MutableRefObject<OfferForm>;
+  requestIdRef: MutableRefObject<RequestIdState | null>;
+  onClear: () => void;
+  onClose: () => void;
+  onDone: () => void;
+};
+
+// The inquiry form lives in its own component so typing only re-renders this
+// dialog, not the whole menu page. Mounted only while open, so the error and
+// "invalid" notices start fresh on every open and are gone after closing.
+const CheckoutDialog = ({ entries, orderTotal, draftRef, requestIdRef, onClear, onClose, onDone }: CheckoutDialogProps) => {
+  const { t, lang } = useLanguage();
+  const pick = (s: { sv: string; en: string }) => (lang === 'sv' ? s.sv : s.en);
+  const [form, setForm] = useState<OfferForm>(draftRef.current);
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  // 'rejected' = the server answered with an error; 'unknown' = no answer (timeout / offline), so it may have arrived.
+  const [error, setError] = useState<false | 'rejected' | 'unknown'>(false);
+  const [invalid, setInvalid] = useState(false);
+  const [fieldsInvalid, setFieldsInvalid] = useState(false);
+  const mounted = useRef(true);
+  const closeTimer = useRef<number>();
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
+  const setField = (key: keyof OfferForm, value: string) => {
+    const next = { ...form, [key]: value };
+    draftRef.current = next; // kept so a closed-and-reopened form is not lost
+    setForm(next);
+  };
+
+  // While a send is in flight the dialog cannot be closed (X, Escape, backdrop).
+  const guardedClose = () => {
+    if (sending) return;
+    if (sent) onDone();
+    else onClose();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (sending) return;
+    setInvalid(false);
+    setError(false);
+    if (!isOfferFormValid(form)) { setFieldsInvalid(true); return; }
+    setFieldsInvalid(false);
+    // Created once and kept across retries (and a closed-and-reopened form), so a
+    // retry after a timeout carries the same id. Cleared only after a confirmed send.
+    // Same content as a failed attempt -> same id (n8n can drop the duplicate); changed content -> new id.
+    requestIdRef.current = requestIdFor(requestIdRef.current, JSON.stringify([trimFields(form), entries, orderTotal]), newRequestId);
+    setSending(true);
+    let result: 'invalid' | 'sent';
+    try {
+      result = await submitOffer(form, entries, orderTotal, undefined, requestIdRef.current.id);
+    } catch (err) {
+      console.error('MenyCatering webhook failed', err);
+      // Keep the basket and the filled-in form so the customer can retry.
+      if (mounted.current) { setError(err instanceof PostRejectedError ? 'rejected' : 'unknown'); setSending(false); }
+      return;
+    }
+    if (!mounted.current) return; // left the page; submitOffer already emptied the saved basket
+    setSending(false);
+    if (result === 'invalid') { setInvalid(true); return; }
+    setSent(true);
+    draftRef.current = EMPTY_OFFER_FORM;
+    requestIdRef.current = null;
+    // The order is sent, so empty the basket now; the timer only closes the dialog.
+    onClear();
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(onDone, 2200);
+  };
+
+  return (
+          <DialogShell
+              labelledBy="checkout-title"
+              onClose={guardedClose}
+              closeOnBackdrop={!sent && !sending}
+              panelClassName="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl"
+            >
+                <div className="flex items-center justify-between p-5 border-b border-border">
+                  <h3 id="checkout-title" className="font-display font-extrabold uppercase text-xl">
+                    {t('Offertförfrågan', 'Inquiry details')}
+                  </h3>
+                  <button type="button" onClick={guardedClose} disabled={sending} aria-label={t('Stäng', 'Close')} className="p-2 hover:bg-muted rounded-full">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                {sent ? (
+                  <div role="status" aria-live="polite" className="p-10 text-center flex-1 flex flex-col items-center justify-center">
+                    <div className="w-16 h-16 rounded-full bg-secondary text-white flex items-center justify-center mb-4">
+                      <Send className="w-7 h-7" />
+                    </div>
+                    <h4 className="font-display font-extrabold text-2xl uppercase mb-2">{t('Tack!', 'Thank you!')}</h4>
+                    <p className="text-foreground/70">{t('Vi återkommer med en offert inom kort.', 'We will get back to you with an offer shortly.')}</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <label className="block">
+                        <span className="text-xs font-bold block mb-1">{t('Namn', 'Name')}</span>
+                        <input required maxLength={100} value={form.name} onChange={e => setField('name', e.target.value)} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
+                      </label>
+                      <label className="block">
+                        <span className="text-xs font-bold block mb-1">{t('Antal gäster', 'Number of guests')}</span>
+                        <input type="number" min="1" max={MAX_GUESTS} step="1" required value={form.guests} onChange={e => setField('guests', e.target.value)} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
+                      </label>
+                      <label className="block">
+                        <span className="text-xs font-bold block mb-1">{t('E-post', 'Email')}</span>
+                        <input type="email" required maxLength={254} value={form.email} onChange={e => setField('email', e.target.value)} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
+                      </label>
+                      <label className="block">
+                        <span className="text-xs font-bold block mb-1">{t('Telefon', 'Phone')}</span>
+                        <input type="tel" maxLength={30} value={form.phone} onChange={e => setField('phone', e.target.value)} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
+                      </label>
+                      <label className="block sm:col-span-2">
+                        <span className="text-xs font-bold block mb-1">{t('Datum för eventet', 'Event date')}</span>
+                        <input type="date" required min={localDateString()} value={form.date} onChange={e => setField('date', e.target.value)} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
+                      </label>
+                      <label className="block sm:col-span-2">
+                        <span className="text-xs font-bold block mb-1">{t('Typ av event', 'Event type')}</span>
+                        <select required value={form.eventType} onChange={e => setField('eventType', e.target.value)} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm bg-card">
+                          <option value="">{t('Välj...', 'Choose...')}</option>
+                          <option value="privat">{t('Privat fest', 'Private party')}</option>
+                          <option value="företag">{t('Företagsevent', 'Corporate event')}</option>
+                          <option value="bröllop">{t('Bröllop', 'Wedding')}</option>
+                          <option value="födelsedag">{t('Födelsedag', 'Birthday')}</option>
+                          <option value="studentfest">{t('Studentfest', 'Graduation party')}</option>
+                          <option value="festival">Festival</option>
+                          <option value="annat">{t('Annat', 'Other')}</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label className="block">
+                      <span className="text-xs font-bold block mb-1">{t('Allergier', 'Allergies')}</span>
+                      <input maxLength={300} value={form.allergies} onChange={e => setField('allergies', e.target.value)} placeholder={t('T.ex. nötter, gluten, laktos...', 'E.g. nuts, gluten, lactose...')} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
+                    </label>
+                    <label className="block">
+                      <span className="text-xs font-bold block mb-1">{t('Anteckningar', 'Notes')}</span>
+                      <textarea rows={3} maxLength={2000} value={form.notes} onChange={e => setField('notes', e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border focus:outline-none focus:border-primary text-sm resize-none" />
+                    </label>
+                    <div className="bg-muted/50 rounded-lg p-3">
+                      <p className="text-xs font-bold mb-1">{t('Sammanfattning', 'Summary')}</p>
+                      <ul className="text-xs text-foreground/70 space-y-0.5">
+                        {entries.map(it => (
+                          <li key={it.id} className="flex justify-between"><span>{NAME_BY_ID[it.id] ? pick(NAME_BY_ID[it.id]) : it.title}</span><span className="font-bold">×{it.qty}</span></li>
+                        ))}
+                      </ul>
+                    </div>
+                    {invalid && (
+                      <p role="alert" className="text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                        {t(
+                          `Korgen är tom eller under minsta order (${MIN_ORDER_VALUE} kr). Gå tillbaka och justera din korg.`,
+                          `Your basket is empty or below the minimum order (${MIN_ORDER_VALUE} kr). Go back and adjust your basket.`,
+                        )}
+                      </p>
+                    )}
+                    {fieldsInvalid && (
+                      <p role="alert" className="text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                        {t(
+                          `Fyll i namn, e-post, datum, eventtyp och ett giltigt antal gäster (1–${MAX_GUESTS}).`,
+                          `Please fill in name, email, date, event type and a valid number of guests (1–${MAX_GUESTS}).`,
+                        )}
+                      </p>
+                    )}
+                    {error && (
+                      <p role="alert" className="text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                        {error === 'rejected'
+                          ? t(
+                              'Vi kunde inte skicka din förfrågan. Dina uppgifter finns kvar, försök igen eller mejla oss på info@flavorboss.se.',
+                              "We couldn't send your request. Your details are kept, try again or email us at info@flavorboss.se."
+                            )
+                          : t(
+                              'Vi fick inget svar, och din förfrågan kan redan ha tagits emot. Kontrollera din e-post eller telefon innan du skickar igen, eller mejla oss på info@flavorboss.se.',
+                              "We got no response, and your request may already have been received. Please check your email or phone before sending again, or email us at info@flavorboss.se."
+                            )}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={sending}
+                      className="w-full h-12 rounded-xl font-display font-bold uppercase tracking-wide text-white flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+                      style={{ background: 'linear-gradient(90deg, #E8186D, #F07020)' }}
+                    >
+                      <Send className="w-4 h-4" />
+                      {sending ? t('Skickar...', 'Sending...') : t('Skicka offert', 'Send inquiry')}
+                    </button>
+                  </form>
+                )}
+            </DialogShell>
+  );
 };
 
 const Meny = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const [revealedCount, setRevealedCount] = useState(Infinity);
   const [headerRevealed, setHeaderRevealed] = useState(true);
-  const [view, setView] = useState<'festival' | 'catering'>('festival');
+  const [view, setView] = useState<'festival' | 'catering'>(location.hash === '#catering' ? 'catering' : 'festival');
+  // The catering view (many images) is only mounted once first opened; after that it stays mounted so scroll position and basket UI survive switching.
+  const [cateringSeen, setCateringSeen] = useState(location.hash === '#catering');
   const [flavorBoxMode, setFlavorBoxMode] = useState<'standard' | 'vegetarian' | 'vegan'>('standard');
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const menuRef = useRef<HTMLDivElement>(null);
+  // Leaving the catering view also drops #catering so reloads/links behave.
+  const showFestival = () => {
+    setView('festival');
+    if (location.hash === '#catering') navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+  };
 
   // ── Catering menu state ──────────────────────────────────────────────
   const cateringItems = (cateringData as CateringItem[]).map(it => ({
@@ -235,18 +912,33 @@ const Meny = () => {
       window.scrollTo({ top, behavior: 'smooth' });
     }
   };
-  const { quantities, setQty, inc, dec, clear, totalItems } = useCateringBasket();
+  const { quantities, setQty: rawSetQty, inc: rawInc, dec: rawDec, clear } = useCateringBasket(QTY_LIMITS);
   const [basketOpen, setBasketOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [offerSent, setOfferSent] = useState(false);
-  const [offerForm, setOfferForm] = useState({
-    name: '', email: '', phone: '', guests: '', date: '', eventType: '', allergies: '', notes: '',
-  });
+  // Survives closing and reopening the checkout without re-rendering Meny per keystroke.
+  const offerDraft = useRef<OfferForm>(EMPTY_OFFER_FORM);
+  const offerRequestId = useRef<RequestIdState | null>(null);
+  const basketFabRef = useRef<HTMLButtonElement>(null);
+  const wasCheckoutOpen = useRef(false);
   const selectedEntries = cateringItems
-    .map(it => ({ ...it, qty: quantities[it.id] || 0 }))
+    .map(it => {
+      const qty = quantities[it.id] || 0;
+      return { ...it, qty, lineTotal: getLineTotal(it.id, qty, it.cost) };
+    })
     .filter(it => it.qty > 0);
-  const orderTotal = selectedEntries.reduce((sum, it) => sum + it.cost * it.qty, 0);
+  // Counted from the entries that still exist on the menu, so a stale saved id
+  // cannot make the badge disagree with the basket list.
+  const totalItems = selectedEntries.reduce((sum, it) => sum + it.qty, 0);
+  const orderTotal = selectedEntries.reduce((sum, it) => sum + it.lineTotal, 0);
   const meetsMinimum = orderTotal >= MIN_ORDER_VALUE;
+
+  // The basket dialog unmounts in the same commit the checkout mounts, so the
+  // checkout cannot learn its opener from document.activeElement. Restore focus
+  // to the basket button explicitly once the checkout closes.
+  useEffect(() => {
+    if (wasCheckoutOpen.current && !checkoutOpen) basketFabRef.current?.focus({ preventScroll: true });
+    wasCheckoutOpen.current = checkoutOpen;
+  }, [checkoutOpen]);
 
   useEffect(() => {
     if (location.hash === '#catering') {
@@ -254,805 +946,15 @@ const Meny = () => {
     }
   }, [location.hash]);
 
-  const handleSendOffer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const payload = {
-      ...offerForm,
-      items: selectedEntries.map(it => ({
-        item_name: it.id,
-        title: it.title,
-        quantity: it.qty,
-        unit_price: it.cost,
-        line_total: it.cost * it.qty,
-      })),
-      order_total: orderTotal,
-      submitted_at: new Date().toISOString(),
-    };
-    try {
-      await fetch('https://meggamind.app.n8n.cloud/webhook/MenyCatering', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('MenyCatering webhook failed', err);
-    }
-    setOfferSent(true);
-    setTimeout(() => {
-      setCheckoutOpen(false);
-      setBasketOpen(false);
-      clear();
-      setOfferForm({ name: '', email: '', phone: '', guests: '', date: '', eventType: '', allergies: '', notes: '' });
-      setOfferSent(false);
-    }, 2200);
-  };
+  useEffect(() => {
+    if (view === 'catering') setCateringSeen(true);
+  }, [view]);
+
+  const basket = { quantities, setQty: rawSetQty, inc: rawInc, dec: rawDec };
+  const { setQty, inc, dec } = basket;
 
   // ── Catering rendering helpers ────────────────────────────────────────
   const pickL = (s: { sv: string; en: string }) => (lang === 'sv' ? s.sv : s.en);
-  const peopleify = (txt: string) =>
-    txt
-      .replace(/\bportioner\b/gi, 'personer')
-      .replace(/\bportions\b/gi, 'people')
-      .replace(/\bportion\b/gi, 'person');
-
-  const SNACK_BADGES: Record<string, { count: string; subSv: string; subEn: string }> = {
-    sweet_flavors_mikate: {
-      count: '6',
-      subSv: 'st per box · räcker till ~6 personer',
-      subEn: 'pcs per box · serves ~6 people',
-    },
-    samosa_pack: { count: '10', subSv: 'st per box', subEn: 'pcs per box' },
-    mikate_pack: { count: '40', subSv: 'st per box', subEn: 'pcs per box' },
-  };
-
-  const STAFF_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
-    hostess_patricia_2h: Crown,
-    hostess_standard_2h: User,
-    serving_staff_per_hour: Users,
-    maskot_surprise: Drama,
-    maskot_party_starter: Drama,
-    maskot_full_exp: Drama,
-  };
-  const LOGISTICS_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
-    pickup_arlov_kitchen: MapPin,
-    delivery_local: Truck,
-    'buffet_set_up_malmö_burlöv': LayoutGrid,
-    setup_medium: Wrench,
-    disposable_set: Utensils,
-  };
-
-  const TIER_COLORS: Record<string, [string, string, string]> = {
-    packages: ['#5DCAA5', '#1D9E75', '#085041'],
-    decoration: ['#FCD34D', '#F59E0B', '#B45309'],
-    entertainment: ['#C4B5FD', '#8B5CF6', '#5B21B6'],
-  };
-
-  const staffDuration = (name: string): { sv: string; en: string } | null => {
-    const n = name.toLowerCase();
-    if (n.includes('per timme') || n.includes('per hour'))
-      return { sv: 'Faktureras per timme', en: 'Billed per hour' };
-    if (n.includes('1-timmes') || n.includes('1-hour') || n.includes('1 timme'))
-      return { sv: '1 timme på plats', en: '1 hour on site' };
-    if (n.includes('2 timmar') || n.includes('2-timmars') || n.includes('2-hour') || n.includes('2 hours'))
-      return { sv: '2 timmar på plats', en: '2 hours on site' };
-    if (n.includes('3-timmars') || n.includes('3-hour') || n.includes('3 timmar'))
-      return { sv: '3 timmar på plats', en: '3 hours on site' };
-    return null;
-  };
-
-  const QtySelector = ({ id, qty, atMax, compact = false }: { id: string; qty: number; atMax: boolean; compact?: boolean }) => {
-    const sz = compact ? 'w-7 h-7' : 'w-9 h-9';
-    const ic = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
-    const num = compact ? 'text-sm min-w-6' : 'text-lg min-w-8';
-    return (
-      <div className={`flex items-center justify-center gap-2 ${compact ? '' : 'pt-2 mt-1'}`}>
-        <button
-          type="button"
-          onClick={() => dec(id)}
-          disabled={qty === 0}
-          aria-label={t('Minska antal', 'Decrease quantity')}
-          className={`${sz} rounded-full bg-white/15 border border-white/30 text-white backdrop-blur-md flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/25 transition`}
-        >
-          <Minus className={ic} />
-        </button>
-        <input
-          type="number"
-          min={0}
-          value={qty}
-          onChange={e => setQty(id, parseInt(e.target.value, 10))}
-          className={`font-display font-extrabold text-white ${num} text-center tabular-nums bg-transparent border-none outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
-        />
-        <button
-          type="button"
-          onClick={() => !atMax && inc(id)}
-          disabled={atMax}
-          aria-label={t('Öka antal', 'Increase quantity')}
-          className={`${sz} rounded-full bg-primary text-primary-foreground border border-white/30 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-accent transition`}
-        >
-          <Plus className={ic} />
-        </button>
-      </div>
-    );
-  };
-
-  const GLASS_STYLE: React.CSSProperties = {
-    background: 'linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%)',
-    backdropFilter: 'blur(14px)',
-    WebkitBackdropFilter: 'blur(14px)',
-  };
-
-  const cardWrap = (id: string, qty: number, idx: number, children: React.ReactNode, extra = '') => (
-    <motion.div
-      key={id}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, delay: (idx % 6) * 0.05 }}
-      className={`relative rounded-2xl overflow-hidden border transition-all flex flex-col ${qty > 0 ? 'border-white/60 shadow-[0_12px_40px_rgba(232,24,109,0.45)]' : 'border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.25)]'} ${extra}`}
-      style={GLASS_STYLE}
-    >
-      {children}
-    </motion.div>
-  );
-
-  const TagPill = ({ label }: { label: string }) => (
-    <span className="inline-block text-[10px] md:text-xs uppercase tracking-wider font-bold text-white bg-white/15 border border-white/25 rounded-full px-2.5 py-1 backdrop-blur-md">
-      {label}
-    </span>
-  );
-
-  const QtyBadge = ({ qty }: { qty: number }) => (
-    qty > 0 ? (
-      <span className="bg-primary text-primary-foreground text-xs font-bold rounded-full min-w-7 h-7 px-2 flex items-center justify-center shadow-lg">×{qty}</span>
-    ) : null
-  );
-
-  // Template A — Boxes
-  const renderTemplateA = (card: import('@/data/cateringMenuStructured').CardData, idx: number) => {
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    return cardWrap(card.id, qty, idx, (
-      <div className="p-5 md:p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-3"><TagPill label={pickL(card.tag)} /><QtyBadge qty={qty} /></div>
-        <h4 className="font-display font-extrabold uppercase text-white text-xl md:text-2xl drop-shadow leading-tight">{pickL(card.name)}</h4>
-        <p className="text-white/75 text-sm leading-snug -mt-1">{pickL(card.tagline)}</p>
-        {card.hero && (
-          <ul className="flex flex-col gap-1 mt-1">
-            {card.hero.map((h, i) => (
-              <li key={i} className="text-white font-medium text-[15px] flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block" />
-                {pickL(h)}
-              </li>
-            ))}
-          </ul>
-        )}
-        {card.servedWith && card.servedWith.length > 0 && (
-          <div>
-            <p className="text-[10px] md:text-xs uppercase tracking-wider font-bold text-white/55 mb-1.5">{t('Serveras med', 'Served with')}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {card.servedWith.map((p, i) => (
-                <span key={i} className="text-[11px] md:text-xs text-white/90 bg-white/10 border border-white/20 rounded-full px-2.5 py-0.5">{pickL(p)}</span>
-              ))}
-            </div>
-          </div>
-        )}
-        {card.allergens && (
-          <div className="mt-auto pt-2 border-t border-white/10">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1">
-              {t('Allergener:', 'Allergens:')}
-            </p>
-            <p className="text-white/55 text-[10px] md:text-[11px] leading-snug whitespace-pre-line">{pickL(card.allergens)}</p>
-          </div>
-        )}
-        <QtySelector id={card.id} qty={qty} atMax={atMax} />
-      </div>
-    ));
-  };
-
-  // Template B — Experiences
-  const renderTemplateB = (card: import('@/data/cateringMenuStructured').CardData, idx: number) => {
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    const hasIncluded = card.twoColumn && card.twoColumn.included.length > 0;
-    const hasAddons = card.twoColumn && card.twoColumn.addons.length > 0;
-    return cardWrap(card.id, qty, idx, (
-      <div className="p-5 md:p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-3"><TagPill label={pickL(card.tag)} /><QtyBadge qty={qty} /></div>
-        <h4 className="font-display font-extrabold uppercase text-white text-xl md:text-2xl drop-shadow leading-tight">{pickL(card.name)}</h4>
-        <p className="text-white/75 text-sm leading-snug -mt-1">{pickL(card.tagline)}</p>
-
-        {card.twoColumn && hasIncluded && hasAddons && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-0 mt-1 rounded-xl bg-white/5 border border-white/15 overflow-hidden">
-            <div className="p-3 sm:border-r border-white/15">
-              <p className="text-[10px] uppercase tracking-wider font-bold text-white/60 mb-1.5">{t('Ingår', 'Included')}</p>
-              <ul className="flex flex-col gap-1 text-white/90 text-xs leading-snug">
-                {card.twoColumn.included.map((c, i) => (
-                  <li key={i} className="flex gap-2 items-start"><Check className="w-3 h-3 mt-0.5 text-secondary flex-shrink-0" />{peopleify(pickL(c))}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="p-3">
-              <p className="text-[10px] uppercase tracking-wider font-bold text-white/60 mb-1.5">{t('Tillägg', 'Add on')}</p>
-              <ul className="flex flex-col gap-1 text-white/85 text-xs leading-snug">
-                {card.twoColumn.addons.map((c, i) => (
-                  <li key={i} className="flex gap-2 items-start"><Plus className="w-3 h-3 mt-0.5 text-accent flex-shrink-0" />{peopleify(pickL(c))}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {card.contents && card.contents.length > 0 && (!card.twoColumn || !hasIncluded) && (
-          <ul className="flex flex-col gap-1.5 text-white/85 text-sm">
-            {card.contents.map((c, i) => (
-              <li key={i} className="flex gap-2 leading-snug items-start">
-                <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
-                <span>{peopleify(pickL(c))}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {card.twoColumn && !hasIncluded && hasAddons && (
-          <div className="mt-1 pt-3 border-t border-white/10">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-white/60 mb-1.5">{t('Tillägg', 'Add on')}</p>
-            <ul className="flex flex-col gap-1 text-white/85 text-xs leading-snug">
-              {card.twoColumn.addons.map((c, i) => (
-                <li key={i} className="flex gap-2 items-start"><Plus className="w-3 h-3 mt-0.5 text-accent flex-shrink-0" />{peopleify(pickL(c))}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {card.infoNote && (
-          <div className="text-[11px] md:text-xs text-white/75 bg-white/5 border-l-2 border-white/30 rounded-r-md px-3 py-2 leading-snug flex gap-2 items-start">
-            <Info className="w-3.5 h-3.5 mt-0.5 text-white/70 flex-shrink-0" />
-            <span>{peopleify(pickL(card.infoNote))}</span>
-          </div>
-        )}
-        {card.rightFor && <p className="text-white/65 text-xs italic">{pickL(card.rightFor)}</p>}
-        {card.smallNote && <p className="text-white/55 text-[11px] italic leading-snug">{peopleify(pickL(card.smallNote))}</p>}
-
-        <QtySelector id={card.id} qty={qty} atMax={atMax} />
-      </div>
-    ));
-  };
-
-  // Template C — Snacks & Dessert
-  const renderTemplateC = (card: import('@/data/cateringMenuStructured').CardData, idx: number) => {
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    const badge = SNACK_BADGES[card.id];
-    return cardWrap(card.id, qty, idx, (
-      <div className="p-5 md:p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-3"><TagPill label={pickL(card.tag)} /><QtyBadge qty={qty} /></div>
-        <h4 className="font-display font-extrabold uppercase text-white text-xl md:text-2xl drop-shadow leading-tight">{pickL(card.name)}</h4>
-        <p className="text-white/75 text-sm leading-snug -mt-1">{pickL(card.tagline)}</p>
-
-        {badge && (
-          <div className="flex items-center gap-3 rounded-xl px-4 py-3 border border-amber-300/30" style={{ background: 'linear-gradient(135deg, rgba(252,211,77,0.18), rgba(245,158,11,0.10))' }}>
-            <span className="font-display font-medium text-white text-[28px] leading-none">{badge.count}</span>
-            <span className="text-white/80 text-xs leading-tight">{lang === 'sv' ? badge.subSv : badge.subEn}</span>
-          </div>
-        )}
-
-        {card.contents && card.contents.length > 0 && (
-          <ul className="flex flex-col gap-1.5 text-white/85 text-xs">
-            {card.contents.map((c, i) => (
-              <li key={i} className="flex gap-2 leading-snug items-start">
-                <span className="w-1 h-1 rounded-full bg-secondary mt-1.5 flex-shrink-0" />
-                <span>{peopleify(pickL(c))}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {card.smallNote && <p className="text-white/55 text-[11px] italic leading-snug">{peopleify(pickL(card.smallNote))}</p>}
-        {card.allergens && (
-          <div className="mt-auto pt-2 border-t border-white/10">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1">
-              {t('Allergener:', 'Allergens:')}
-            </p>
-            <p className="text-white/55 text-[10px] md:text-[11px] leading-snug whitespace-pre-line">{pickL(card.allergens)}</p>
-          </div>
-        )}
-        <QtySelector id={card.id} qty={qty} atMax={atMax} />
-      </div>
-    ));
-  };
-
-  // Template D — Bulk
-  const renderTemplateD = (card: import('@/data/cateringMenuStructured').CardData, idx: number) => {
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    return cardWrap(card.id, qty, idx, (
-      <div className="p-5 md:p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-3"><TagPill label={pickL(card.tag)} /><QtyBadge qty={qty} /></div>
-        <h4 className="font-display font-extrabold uppercase text-white text-xl md:text-2xl drop-shadow leading-tight">{pickL(card.name)}</h4>
-        <p className="text-white/75 text-sm leading-snug -mt-1">{pickL(card.tagline)}</p>
-
-        <div className="flex items-baseline gap-3 rounded-xl px-4 py-4 border border-emerald-300/30" style={{ background: 'linear-gradient(135deg, rgba(45,106,79,0.35), rgba(45,106,79,0.10))' }}>
-          <span className="font-display font-medium text-emerald-200 text-[40px] leading-none">30</span>
-          <span className="text-white/85 text-xs">{t('personer per order', 'people per order')}</span>
-        </div>
-
-        {card.contents && (
-          <ul className="flex flex-col gap-1.5 text-white/85 text-sm">
-            {card.contents.map((c, i) => (
-              <li key={i} className="flex gap-2 leading-snug items-start">
-                <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
-                <span>{peopleify(pickL(c))}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {card.smallNote && <p className="text-white/55 text-[11px] italic leading-snug">{peopleify(pickL(card.smallNote))}</p>}
-        <QtySelector id={card.id} qty={qty} atMax={atMax} />
-      </div>
-    ));
-  };
-
-  // Template E — Staff
-  const renderTemplateE = (card: import('@/data/cateringMenuStructured').CardData, idx: number) => {
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    const Icon = STAFF_ICON[card.id] || User;
-    const dur = staffDuration(pickL(card.name));
-    return cardWrap(card.id, qty, idx, (
-      <div className="p-5 md:p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-3"><TagPill label={pickL(card.tag)} /><QtyBadge qty={qty} /></div>
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-white/12 border border-white/25 flex items-center justify-center backdrop-blur-md flex-shrink-0">
-            <Icon className="w-5 h-5 text-white" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-medium text-white text-base leading-tight">{pickL(card.name)}</p>
-            {dur && <p className="text-white/65 text-xs mt-0.5">{lang === 'sv' ? dur.sv : dur.en}</p>}
-          </div>
-        </div>
-        <p className="text-white/75 text-[13px] leading-relaxed">{pickL(card.tagline)}</p>
-        {card.rightFor && (
-          <p className="text-white/60 text-[11px] italic pt-2 border-t border-white/10">{pickL(card.rightFor)}</p>
-        )}
-        <QtySelector id={card.id} qty={qty} atMax={atMax} />
-      </div>
-    ));
-  };
-
-  // Template F — Logistics (horizontal tile)
-  const renderTemplateF = (card: import('@/data/cateringMenuStructured').CardData, idx: number) => {
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    const Icon = LOGISTICS_ICON[card.id] || MapPin;
-    return cardWrap(card.id, qty, idx, (
-      <div className="px-4 py-3 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-white/12 border border-white/20 flex items-center justify-center flex-shrink-0">
-          <Icon className="w-4.5 h-4.5 text-white" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-medium text-white text-sm leading-tight">{pickL(card.name)}</p>
-          <p className="text-white/65 text-[11px] mt-0.5 leading-snug">{pickL(card.tagline)}</p>
-          {card.contents && card.contents.length > 0 && (
-            <ul className="mt-1 flex flex-col gap-0.5">
-              {card.contents.map((c, i) => (
-                <li key={i} className="text-white/70 text-[11px] flex gap-1.5 items-start leading-snug">
-                  <span className="w-1 h-1 rounded-full bg-secondary mt-1.5 flex-shrink-0" />
-                  {pickL(c)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="flex-shrink-0">
-          <QtySelector id={card.id} qty={qty} atMax={atMax} compact />
-        </div>
-      </div>
-    ), 'min-h-0');
-  };
-
-  // Template G — Tiered packages (one unified card per section)
-  const renderTemplateG = (sec: import('@/data/cateringMenuStructured').SectionData) => {
-    const colors = TIER_COLORS[sec.id] || ['#5DCAA5', '#1D9E75', '#085041'];
-    const firstTag = sec.cards[0] ? pickL(sec.cards[0].tag) : '';
-    const sectionTotalQty = sec.cards.reduce((sum, c) => sum + (quantities[c.id] || 0), 0);
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.5 }}
-        className={`relative rounded-2xl overflow-hidden border ${sectionTotalQty > 0 ? 'border-white/60 shadow-[0_12px_40px_rgba(232,24,109,0.45)]' : 'border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.25)]'}`}
-        style={GLASS_STYLE}
-      >
-        <div className="p-5 md:p-6">
-          <div className="mb-4"><TagPill label={firstTag} /></div>
-          <div className="flex flex-col">
-            {sec.cards.map((card, i) => {
-              const qty = quantities[card.id] || 0;
-              const atMax = card.maxQty != null && qty >= card.maxQty;
-              const tierIdx = (card.accentTier || 1) - 1;
-              const accent = colors[tierIdx];
-              const isLast = i === sec.cards.length - 1;
-              return (
-                <div key={card.id} className={`flex items-stretch gap-3 py-4 ${isLast ? '' : 'border-b border-white/10'}`}>
-                  <div className="w-1 rounded-full self-stretch flex-shrink-0" style={{ background: accent }} aria-hidden />
-                  <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-4">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-white text-[14px] leading-tight break-words">{pickL(card.name)}</p>
-                      <p className="text-white/70 text-xs mt-1 leading-relaxed break-words">{pickL(card.tagline)}</p>
-                      {card.rightFor && <p className="text-white/55 text-[11px] italic mt-1 break-words">{pickL(card.rightFor)}</p>}
-                      {card.smallNote && <p className="text-white/50 text-[10px] italic mt-1 break-words">{peopleify(pickL(card.smallNote))}</p>}
-                      {card.contents && card.contents.length > 0 && (
-                        <ul className="mt-2 flex flex-col gap-0.5">
-                          {card.contents.map((c, j) => (
-                            <li key={j} className="text-white/75 text-[11px] flex gap-1.5 items-start leading-snug break-words">
-                              <span className="w-1 h-1 rounded-full bg-secondary mt-1.5 flex-shrink-0" />
-                              <span className="min-w-0 break-words">{peopleify(pickL(c))}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <div className="mt-3 sm:mt-0 flex items-center justify-start sm:justify-end flex-shrink-0">
-                      <QtySelector id={card.id} qty={qty} atMax={atMax} compact />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </motion.div>
-    );
-  };
-
-  // ── Airy item renderer (unified for every catering section) ──────────
-  // Brochures available in /public/sources (same source folder used on the
-  // Helhetsupplevelse page). Per-item overrides take precedence; otherwise
-  // a section-level default brochure is used.
-  const BROCHURE_BY_SECTION: Record<string, { url: string; name: string } | undefined> = {
-    boxes: { url: '/sources/03_FB_CateringBuffeupplevelseA5_Q1_2026_1.webp', name: 'Flavor-Boss-Catering-Buffe.png' },
-    bulk: { url: '/sources/ta_med_dig_flavorn_hem.webp', name: 'Flavor-Boss-Take-Home.png' },
-    packages: { url: '/sources/05_FB_LightCateringExp_A5_1.webp', name: 'Flavor-Boss-Light-Catering.png' },
-    decoration: { url: '/sources/Dekorations_upplevelse.webp', name: 'Flavor-Boss-Dekoration.png' },
-    entertainment: { url: '/sources/dj_paket.webp', name: 'Flavor-Boss-DJ-Paket.png' },
-    experiences: { url: '/sources/05_FB_LightCateringExp_A5_1.webp', name: 'Flavor-Boss-Light-Catering.png' },
-    snacks: { url: '/sources/add_something_sweet.webp', name: 'Flavor-Boss-Sweet-Mikaté.png' },
-  };
-  const BROCHURE_BY_ITEM: Record<string, { url: string; name: string }> = {
-    flavorbox: { url: '/sources/Flavor_box.webp', name: 'Flavor-Boss-Flavor-Box.png' },
-    snack_box: { url: snackBoxBrochure.url, name: 'Flavor-Boss-Snack-Box.pdf' },
-    snack_box_with_corn: { url: snackBoxBrochure.url, name: 'Flavor-Boss-Snack-Box.pdf' },
-    sweet_flavors_mikate: { url: '/sources/add_something_sweet.webp', name: 'Flavor-Boss-Sweet-Mikaté.png' },
-    samosa_mikate_snack: { url: '/sources/samosa-mikate-brochure.webp', name: 'Flavor-Boss-Samosa-Mikaté.png' },
-    samosa_pack: { url: '/sources/samosa-mikate-brochure.webp', name: 'Flavor-Boss-Samosa-Mikaté.png' },
-    food_truck_base: { url: '/sources/food_truck_upplevelse.webp', name: 'Flavor-Boss-Foodtruck.png' },
-    grill_experience_base: { url: '/sources/grillupplevelse.webp', name: 'Flavor-Boss-Grill.png' },
-    flavor_booze_truck_base: { url: '/sources/09_FB_FlavorBoozeTruck_A5_Q1_2026_1.webp', name: 'Flavor-Boss-Booze-Truck.png' },
-  };
-
-  const AiryItem = ({
-    card,
-    sectionId,
-    featured = false,
-    imageOverlay,
-  }: {
-    card: import('@/data/cateringMenuStructured').CardData;
-    sectionId: string;
-    featured?: boolean;
-    imageOverlay?: ReactNode;
-  }) => {
-    const [open, setOpen] = useState(false);
-    const qty = quantities[card.id] || 0;
-    const atMax = card.maxQty != null && qty >= card.maxQty;
-    const brochure = BROCHURE_BY_ITEM[card.id] || BROCHURE_BY_SECTION[sectionId];
-
-    const hasIncluded = card.twoColumn && card.twoColumn.included.length > 0;
-    const hasAddons = card.twoColumn && card.twoColumn.addons.length > 0;
-    const hasDetails =
-      (card.hero && card.hero.length > 0) ||
-      (card.servedWith && card.servedWith.length > 0) ||
-      (card.contents && card.contents.length > 0) ||
-      hasIncluded || hasAddons ||
-      !!card.infoNote || !!card.rightFor || !!card.smallNote || !!card.allergens;
-
-    return (
-      <motion.article
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.5 }}
-        className={featured
-          ? "relative grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-10 p-5 md:p-8 rounded-3xl bg-gradient-to-br from-white/10 to-white/[0.02] ring-1 ring-white/20 shadow-[0_20px_60px_-20px_rgba(232,24,109,0.35)]"
-          : "flex flex-col gap-5"}
-      >
-        {/* 4x Streetfood Vinnare tag removed per request */}
-        {/* Image placeholder */}
-        <div className={`relative w-full ${featured ? 'md:col-span-3 aspect-[4/3] md:aspect-[4/3]' : 'aspect-[4/3]'} rounded-2xl overflow-hidden ring-1 ring-white/15 bg-neutral-700`}>
-          {CARD_IMAGE_BY_ID[card.id] ? (
-            <img
-              src={CARD_IMAGE_BY_ID[card.id]}
-              alt={pickL(card.name)}
-              loading="eager"
-              className={`absolute inset-0 w-full h-full object-cover ${CARD_IMAGE_SCALE[card.id] ?? ''}`}
-            />
-          ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/40">
-              <ImageIcon className="w-10 h-10" />
-              <span className="text-[10px] uppercase tracking-wider font-bold">{t('Bild kommer', 'Image coming')}</span>
-            </div>
-          )}
-          {card.awardTag && CARD_IMAGE_BY_ID[card.id] && (
-            <span
-              className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 text-[10px] md:text-xs uppercase tracking-wider font-extrabold text-white px-3 py-1.5 rounded-full shadow-lg"
-              style={{ backgroundImage: 'linear-gradient(135deg, #ff632b 0%, #E8186D 100%)' }}
-            >
-              <Award className="w-3.5 h-3.5" />
-              {pickL(card.awardTag)}
-            </span>
-          )}
-          {qty > 0 && (
-            <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold rounded-full min-w-7 h-7 px-2 flex items-center justify-center shadow-lg">
-              ×{qty}
-            </span>
-          )}
-          {imageOverlay}
-        </div>
-
-        <div className={featured ? "md:col-span-2 flex flex-col gap-5" : "contents"}>
-        {card.awardTag && !CARD_IMAGE_BY_ID[card.id] && (
-          <span
-            className="self-start inline-flex items-center gap-1.5 text-[10px] md:text-xs uppercase tracking-wider font-extrabold text-white px-3 py-1.5 rounded-full shadow-lg"
-            style={{ backgroundImage: 'linear-gradient(135deg, #ff632b 0%, #E8186D 100%)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            {pickL(card.awardTag)}
-          </span>
-        )}
-        {/* Floating title */}
-        <h4 className={`font-display font-extrabold uppercase text-white leading-tight drop-shadow ${featured ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl'}`}>
-          {pickL(card.name)}
-        </h4>
-
-        {/* Floating description */}
-        <motion.div
-          animate={{ opacity: open ? 0 : 1, height: open ? 0 : 'auto', marginBottom: open ? 0 : undefined }}
-          initial={false}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
-          style={{ overflow: 'hidden' }}
-          className="flex flex-col gap-2"
-        >
-          <p className="text-white/85 text-sm md:text-base leading-relaxed">
-            {pickL(card.tagline)}
-          </p>
-          {card.tagline2 && (
-            <p className="text-white/85 text-sm md:text-base leading-relaxed">
-              {pickL(card.tagline2)}
-            </p>
-          )}
-        </motion.div>
-
-        {/* Läs mer toggle */}
-        {hasDetails && (
-          <div>
-            <button
-              type="button"
-              onClick={() => setOpen(o => !o)}
-              className="inline-flex items-center gap-1.5 text-white/90 text-sm font-medium underline underline-offset-4 decoration-white/50 hover:decoration-white transition"
-              aria-expanded={open}
-            >
-              {open ? t('Visa mindre', 'Show less') : t('Läs mer', 'Read more')}
-              <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
-
-            {open && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="mt-4 flex flex-col gap-4 text-white/85"
-              >
-                {card.hero && card.hero.length > 0 && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {card.heroLabel ? pickL(card.heroLabel) : t('I fokus', 'Featured')}
-                    </p>
-                    <ul className="flex flex-col gap-1">
-                      {card.hero.map((h, i) => (
-                        <li key={i} className="flex flex-col gap-1.5">
-                          <div className="text-white text-[15px] flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block" />
-                            {pickL(h)}
-                          </div>
-                          {card.heroSeparatorLabel && i < card.hero!.length - 1 && (
-                            <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 pl-3.5">
-                              {pickL(card.heroSeparatorLabel)}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {card.servedWith && card.servedWith.length > 0 && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {card.servedWithLabel ? pickL(card.servedWithLabel) : t('Serveras med', 'Served with')}
-                    </p>
-                    <ul className="flex flex-col gap-1 text-sm">
-                      {card.servedWith.map((p, i) => (
-                        <li key={i} className="flex gap-2 items-start leading-snug">
-                          <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
-                          {pickL(p)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {card.extraSection && card.extraSection.items.length > 0 && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {pickL(card.extraSection.label)}
-                    </p>
-                    <ul className="flex flex-col gap-1 text-sm">
-                      {card.extraSection.items.map((p, i) => (
-                        <li key={i} className="flex gap-2 items-start leading-snug">
-                          <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
-                          {pickL(p)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {hasIncluded && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {t('Ingår', 'Included')}
-                    </p>
-                    <ul className="flex flex-col gap-1 text-sm">
-                      {card.twoColumn!.included.map((c, i) => (
-                        <li key={i} className="flex gap-2 items-start leading-snug">
-                          <Check className="w-3.5 h-3.5 mt-1 text-secondary flex-shrink-0" />
-                          {peopleify(pickL(c))}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {hasAddons && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {t('Tillägg', 'Add on')}
-                    </p>
-                    <ul className="flex flex-col gap-1 text-sm">
-                      {card.twoColumn!.addons.map((c, i) => (
-                        <li key={i} className="flex gap-2 items-start leading-snug">
-                          <Plus className="w-3.5 h-3.5 mt-1 text-accent flex-shrink-0" />
-                          {peopleify(pickL(c))}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {card.contents && card.contents.length > 0 && !hasIncluded && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {t('Innehåller', 'Includes')}
-                    </p>
-                    <ul className="flex flex-col gap-1 text-sm">
-                      {card.contents.map((c, i) => (
-                        <li key={i} className="flex gap-2 items-start leading-snug">
-                          <span className="w-1 h-1 rounded-full bg-secondary mt-2 flex-shrink-0" />
-                          {peopleify(pickL(c))}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {card.infoNote && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {t('Bra att veta', 'Good to know')}
-                    </p>
-                    <p className="text-sm leading-relaxed">{peopleify(pickL(card.infoNote))}</p>
-                  </div>
-                )}
-
-                {card.rightFor && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {t('Passar för', 'Right for')}
-                    </p>
-                    <p className="text-sm italic leading-relaxed">{pickL(card.rightFor)}</p>
-                  </div>
-                )}
-
-                {card.smallNote && (
-                  <p className="text-white/60 text-xs italic leading-snug">{peopleify(pickL(card.smallNote))}</p>
-                )}
-
-                {card.allergens && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-white/55 mb-1.5">
-                      {t('Allergener:', 'Allergens:')}
-                    </p>
-                    <p className="text-white/70 text-xs leading-snug whitespace-pre-line">{pickL(card.allergens)}</p>
-                  </div>
-                )}
-
-                {/* Brochure download intentionally hidden from users; keep code for future re-enable. */}
-                {false && brochure && (
-                  <a
-                    href={brochure.url}
-                    download={brochure.name}
-                    className="inline-flex items-center gap-2 self-start text-white text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-full border border-white/30 hover:bg-white/10 transition"
-                  >
-                    <Download className="w-4 h-4" />
-                    {t('Ladda ner broschyr', 'Download brochure')}
-                  </a>
-                )}
-              </motion.div>
-            )}
-          </div>
-        )}
-
-        {/* Quantity controls */}
-        <div className="pt-1">
-          <QtySelector id={card.id} qty={qty} atMax={atMax} />
-        </div>
-        </div>
-      </motion.article>
-    );
-  };
-
-  const SnackBoxToggle = ({
-    plain,
-    corn,
-    sectionId,
-  }: {
-    plain: import('@/data/cateringMenuStructured').CardData;
-    corn: import('@/data/cateringMenuStructured').CardData;
-    sectionId: string;
-  }) => {
-    const [withCorn, setWithCorn] = useState(false);
-    const active = withCorn ? corn : plain;
-    return (
-      <AiryItem
-        card={active}
-        sectionId={sectionId}
-        imageOverlay={(
-          <div className="absolute inset-x-3 bottom-3 z-10">
-            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/25 bg-black/50 p-1 shadow-lg backdrop-blur-md">
-              <button
-                type="button"
-                onClick={() => setWithCorn(false)}
-                className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider transition md:text-xs ${
-                  !withCorn ? 'bg-white text-neutral-900 shadow' : 'text-white/85 hover:text-white'
-                }`}
-              >
-                {t('Utan majs', 'No corn')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setWithCorn(true)}
-                className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider transition md:text-xs ${
-                  withCorn ? 'bg-white text-neutral-900 shadow' : 'text-white/85 hover:text-white'
-                }`}
-              >
-                {t('Med majs', 'With corn')}
-              </button>
-            </div>
-          </div>
-        )}
-      />
-    );
-  };
 
   const renderJerkWrapShowcase = (badgeText: string, expandKey: string) => {
     const isOpen = !!expandedCards[expandKey];
@@ -1155,18 +1057,18 @@ const Meny = () => {
       return (
         <div className="flex flex-col gap-12 md:gap-16">
           {featured && itemMetaById[featured.id] && (
-            <AiryItem card={featured} sectionId={sec.id} featured />
+            <AiryItem basket={basket} card={featured} sectionId={sec.id} featured />
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-start">
             {snackPlain && snackCorn && itemMetaById[snackPlain.id] && itemMetaById[snackCorn.id] && (
-              <SnackBoxToggle plain={snackPlain} corn={snackCorn} sectionId={sec.id} />
+              <SnackBoxToggle basket={basket} plain={snackPlain} corn={snackCorn} sectionId={sec.id} />
             )}
             {jerkBox && itemMetaById[jerkBox.id] && (
-              <AiryItem card={jerkBox} sectionId={sec.id} />
+              <AiryItem basket={basket} card={jerkBox} sectionId={sec.id} />
             )}
           </div>
           <div className={`grid grid-cols-1 ${cols} gap-10 md:gap-14`}>
-            {rest.map(card => <AiryItem key={card.id} card={card} sectionId={sec.id} />)}
+            {rest.map(card => <AiryItem basket={basket} key={card.id} card={card} sectionId={sec.id} />)}
           </div>
           {renderJerkWrapShowcase(t('Ny på Menyn', 'New on the menu'), 'jerk_wrap_catering')}
         </div>
@@ -1179,6 +1081,7 @@ const Meny = () => {
         <div className="flex flex-col gap-12 md:gap-16">
           {featured && itemMetaById[featured.id] && (
             <AiryItem
+              basket={basket}
               card={featured}
               sectionId={sec.id}
               featured
@@ -1186,7 +1089,7 @@ const Meny = () => {
           )}
           {rest.length > 0 && (
             <div className={`grid grid-cols-1 ${cols} gap-10 md:gap-14`}>
-              {rest.map(card => <AiryItem key={card.id} card={card} sectionId={sec.id} />)}
+              {rest.map(card => <AiryItem basket={basket} key={card.id} card={card} sectionId={sec.id} />)}
             </div>
           )}
         </div>
@@ -1195,7 +1098,7 @@ const Meny = () => {
     return (
       <div className={`grid grid-cols-1 ${cols} gap-10 md:gap-14`}>
         {sec.cards.map(card => itemMetaById[card.id]
-          ? <AiryItem key={card.id} card={card} sectionId={sec.id} />
+          ? <AiryItem basket={basket} key={card.id} card={card} sectionId={sec.id} />
           : null
         )}
       </div>
@@ -1259,7 +1162,7 @@ const Meny = () => {
           'Flavor-Boss signaturrätt: Jamaican Jerk Chicken, Jollof Rice, Mikaté-donuts & mer. Sverigemästare i streetfood 2022–2025.',
           'Flavor-Boss signature dishes: Jamaican Jerk Chicken, Jollof Rice, Mikaté donuts & more. Swedish champions in street food 2022–2025.'
         )}
-        canonical="https://www.flavorboss.se/meny"
+        canonical="https://flavorboss.se/meny"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Menu',
@@ -1392,13 +1295,15 @@ const Meny = () => {
               <div className="inline-flex items-center bg-black/30 backdrop-blur-md rounded-full p-1 shadow-lg border border-primary-foreground/20">
                 <button
                   type="button"
-                  onClick={() => setView('festival')}
+                  aria-pressed={view === 'festival'}
+                  onClick={showFestival}
                   className={`px-5 py-2 rounded-full text-sm font-display font-bold uppercase tracking-wider transition-all ${view === 'festival' ? 'bg-primary text-primary-foreground shadow' : 'text-primary-foreground/70 hover:text-primary-foreground'}`}
                 >
                   {t('Festival', 'Festival')}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={view === 'catering'}
                   onClick={() => setView('catering')}
                   className={`px-5 py-2 rounded-full text-sm font-display font-bold uppercase tracking-wider transition-all ${(view as string) === 'catering' ? 'bg-primary text-primary-foreground shadow' : 'text-primary-foreground/70 hover:text-primary-foreground'}`}
                 >
@@ -1608,7 +1513,7 @@ const Meny = () => {
                 },
               ].filter(card => card.show);
               return cards.map((card, idx) => (
-                <div key={card.title} className="relative">
+                <div key={(card as { id?: string }).id ?? card.title} className="relative">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9, y: 20 }}
                   animate={revealedCount > idx ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.9, y: 20 }}
@@ -1630,11 +1535,12 @@ const Meny = () => {
                     return (<>
                   {/* Phone-format image on the LEFT — only if image exists */}
                    {card.image && (
-                      <div className={`relative flex-shrink-0 w-[40%] max-w-48 sm:w-56 md:w-64 overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${growImage ? 'self-stretch' : 'self-start'}`}>
+                      <div className={`relative flex-shrink-0 w-[40%] max-w-48 sm:w-56 md:w-64 overflow-hidden transition-all duration-500 ${growImage ? 'self-stretch' : 'self-start'}`} style={{ transitionTimingFunction: 'cubic-bezier(0.25,1,0.5,1)' }}>
                        <img
                          src={card.image}
                          alt={card.alt}
-                         className={`w-full block transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${growImage ? 'h-full object-cover' : 'h-auto object-contain'}`}
+                         className={`w-full block transition-all duration-500 ${growImage ? 'h-full object-cover' : 'h-auto object-contain'}`}
+                        style={{ transitionTimingFunction: 'cubic-bezier(0.25,1,0.5,1)' }}
                        />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                       {card.badge && (
@@ -1674,6 +1580,7 @@ const Meny = () => {
                            <button
                              key={mode}
                              type="button"
+                             aria-pressed={flavorBoxMode === mode}
                              onClick={() => setFlavorBoxMode(mode)}
                              className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider transition-all ${flavorBoxMode === mode ? 'bg-primary text-primary-foreground shadow' : 'text-primary-foreground/70 hover:text-primary-foreground'}`}
                            >
@@ -1705,8 +1612,8 @@ const Meny = () => {
                                     <span className={`w-1.5 h-1.5 md:w-2 md:h-2 mt-1.5 md:mt-2 rounded-full ${item.color} flex-shrink-0`} />
                                     <span className="leading-snug">
                                       {item.text}
-                                      {(item as any).note && (
-                                        <span className="block text-[10px] md:text-xs italic opacity-75 mt-0.5">{(item as any).note}</span>
+                                      {(item as { note?: string }).note && (
+                                        <span className="block text-[10px] md:text-xs italic opacity-75 mt-0.5">{(item as { note?: string }).note}</span>
                                       )}
                                     </span>
                                   </li>
@@ -1744,8 +1651,8 @@ const Meny = () => {
                                       <span className={`w-1.5 h-1.5 md:w-2 md:h-2 mt-1.5 md:mt-2 rounded-full ${item.color} flex-shrink-0`} />
                                       <span className="leading-snug">
                                         {item.text}
-                                        {(item as any).note && (
-                                          <span className="block text-[10px] md:text-xs italic opacity-75 mt-0.5">{(item as any).note}</span>
+                                        {(item as { note?: string }).note && (
+                                          <span className="block text-[10px] md:text-xs italic opacity-75 mt-0.5">{(item as { note?: string }).note}</span>
                                         )}
                                       </span>
                                     </li>
@@ -1832,7 +1739,7 @@ const Meny = () => {
               transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1], delay: 1.1 }}
               className="text-center mt-12 font-display text-2xl md:text-3xl font-extrabold text-primary-foreground uppercase tracking-wide"
             >
-              Vegan, vegetarian, gluten free… we got you all!
+              {t('Vegansk, vegetarisk, glutenfri… vi fixar allt!', 'Vegan, vegetarian, gluten free… we got you all!')}
             </motion.p>
 
             <motion.div
@@ -1850,6 +1757,8 @@ const Meny = () => {
         </div>
 
         <div className={view === 'catering' ? '' : 'hidden'}>
+        {cateringSeen && (<>
+        <h1 className="sr-only">{t('Cateringmeny', 'Catering Menu')}</h1>
         {/* ═══════════════════════════════════════════════════════════════
             CATERING MENU — pick-and-choose with basket & checkout
             ═══════════════════════════════════════════════════════════════ */}
@@ -1869,7 +1778,7 @@ const Meny = () => {
           <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.45) 100%)' }} />
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <motion.img
-              src={journeyPalm}
+              src={patternPalm}
               alt=""
               className="absolute -top-10 -right-10 w-[55vw] max-w-[700px] opacity-[0.18] select-none"
               animate={{ rotate: [0, 8, -3, 0], y: [0, -15, 0] }}
@@ -1877,7 +1786,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyBurst}
+              src={patternBurst}
               alt=""
               className="absolute -bottom-16 -left-12 w-[45vw] max-w-[600px] opacity-[0.12] select-none"
               animate={{ rotate: [0, -10, 5, 0], y: [0, 10, 0] }}
@@ -1885,7 +1794,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyTribal}
+              src={patternTribal}
               alt=""
               className="absolute top-[30%] -left-16 w-[35vw] max-w-[500px] opacity-[0.10] select-none"
               animate={{ rotate: [0, 6, -4, 0], x: [0, 12, 0] }}
@@ -1893,7 +1802,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyMask}
+              src={patternMask}
               alt=""
               className="absolute top-[55%] right-[8%] w-[28vw] max-w-[420px] opacity-[0.12] select-none"
               animate={{ rotate: [0, -8, 6, 0], y: [0, -10, 0] }}
@@ -1901,7 +1810,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeySun}
+              src={patternSun}
               alt=""
               className="absolute top-[8%] left-[10%] w-[22vw] max-w-[340px] opacity-[0.10] select-none"
               animate={{ rotate: [0, 360] }}
@@ -1909,7 +1818,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyDancer}
+              src={patternDancer}
               alt=""
               className="absolute bottom-[12%] right-[18%] w-[20vw] max-w-[300px] opacity-[0.12] select-none"
               animate={{ rotate: [0, 10, -6, 0], y: [0, -12, 0] }}
@@ -1917,7 +1826,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyZigzag}
+              src={patternZigzag}
               alt=""
               className="absolute top-[45%] left-[42%] w-[24vw] max-w-[360px] opacity-[0.07] select-none"
               animate={{ rotate: [0, -5, 4, 0] }}
@@ -1925,7 +1834,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyWave1}
+              src={patternWave1}
               alt=""
               className="absolute top-[75%] left-[30%] w-[26vw] max-w-[380px] opacity-[0.09] select-none"
               animate={{ x: [0, 14, -10, 0] }}
@@ -1933,7 +1842,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyNote}
+              src={patternNote}
               alt=""
               className="absolute top-[20%] right-[28%] w-[16vw] max-w-[240px] opacity-[0.10] select-none"
               animate={{ rotate: [0, 12, -8, 0], y: [0, -8, 0] }}
@@ -1941,7 +1850,7 @@ const Meny = () => {
               style={{ filter: 'brightness(1.4)' }}
             />
             <motion.img
-              src={journeyHut}
+              src={patternHut}
               alt=""
               className="absolute bottom-[28%] left-[20%] w-[18vw] max-w-[260px] opacity-[0.10] select-none"
               animate={{ rotate: [0, -6, 4, 0] }}
@@ -2003,7 +1912,7 @@ const Meny = () => {
                   <div className="inline-flex items-center bg-black/50 backdrop-blur-md rounded-full p-1 shadow-lg border border-white/25 mb-4">
                     <button
                       type="button"
-                      onClick={() => { setView('festival'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+                      onClick={() => { showFestival(); window.scrollTo({ top: 0, behavior: 'auto' }); }}
                       className="px-4 py-1.5 rounded-full text-xs font-display font-bold uppercase tracking-wider text-white/80 hover:text-white transition-all"
                     >
                       {t('Festival', 'Festival')}
@@ -2059,7 +1968,7 @@ const Meny = () => {
                     <div className="inline-flex items-center bg-black/50 backdrop-blur-md rounded-full p-1 shadow-lg border border-white/25">
                       <button
                         type="button"
-                        onClick={() => { setView('festival'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+                        onClick={() => { showFestival(); window.scrollTo({ top: 0, behavior: 'auto' }); }}
                         className="px-5 py-2 rounded-full text-sm font-display font-bold uppercase tracking-wider text-white/80 hover:text-white transition-all"
                       >
                         {t('Festival', 'Festival')}
@@ -2134,7 +2043,7 @@ const Meny = () => {
                 );
                 if (moved) {
                   return (
-                    <Link key={cat.id} to={`/upplevelser#cat-${cat.id}`} className={commonClass}>
+                    <Link key={cat.id} to="/boka-oss" className={commonClass}>
                       {inner}
                     </Link>
                   );
@@ -2174,6 +2083,7 @@ const Meny = () => {
 
           {/* Floating Basket Button — top-right, follows scroll, clear of navbar */}
           <button
+            ref={basketFabRef}
             type="button"
             onClick={() => setBasketOpen(true)}
             aria-label={t('Visa korg', 'View basket')}
@@ -2190,19 +2100,17 @@ const Meny = () => {
 
           {/* Basket Drawer */}
           {basketOpen && (
-            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={() => setBasketOpen(false)}>
-              <motion.div
-                initial={{ y: 100, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                onClick={e => e.stopPropagation()}
-                className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl"
-              >
+            <DialogShell
+              labelledBy="basket-title"
+              onClose={() => setBasketOpen(false)}
+              panelClassName="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl"
+            >
                 <div className="flex items-center justify-between p-5 border-b border-border">
-                  <h3 className="font-display font-extrabold uppercase text-xl flex items-center gap-2">
+                  <h3 id="basket-title" className="font-display font-extrabold uppercase text-xl flex items-center gap-2">
                     <ShoppingBasket className="w-5 h-5 text-primary" />
                     {t('Din korg', 'Your basket')}
                   </h3>
-                  <button onClick={() => setBasketOpen(false)} aria-label={t('Stäng', 'Close')} className="p-2 hover:bg-muted rounded-full">
+                  <button type="button" onClick={() => setBasketOpen(false)} aria-label={t('Stäng', 'Close')} className="p-2 hover:bg-muted rounded-full">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
@@ -2215,19 +2123,20 @@ const Meny = () => {
                     selectedEntries.map(it => (
                       <div key={it.id} className="flex items-center gap-3 bg-muted/50 rounded-xl p-3">
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-sm truncate">{it.title}</p>
+                          <p className="font-bold text-sm truncate">{NAME_BY_ID[it.id] ? pickL(NAME_BY_ID[it.id]) : it.title}</p>
                           <p className="text-xs text-foreground/60">{t('Antal', 'Quantity')}: {it.qty}</p>
                         </div>
                         <div className="flex items-center gap-1">
-                          <button onClick={() => dec(it.id)} className="w-7 h-7 rounded-full bg-white shadow flex items-center justify-center"><Minus className="w-3.5 h-3.5" /></button>
-                          <input
-                            type="number"
-                            min={0}
-                            value={it.qty}
-                            onChange={e => setQty(it.id, parseInt(e.target.value, 10))}
-                            className="w-12 text-center font-bold text-sm bg-transparent border border-border rounded [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          <button type="button" onClick={() => dec(it.id)} aria-label={`${t('Minska antal', 'Decrease quantity')}: ${NAME_BY_ID[it.id] ? pickL(NAME_BY_ID[it.id]) : it.title}`} className="w-7 h-7 rounded-full bg-white shadow flex items-center justify-center"><Minus className="w-3.5 h-3.5" /></button>
+                          <QtyInput
+                            id={it.id}
+                            name={NAME_BY_ID[it.id] ? pickL(NAME_BY_ID[it.id]) : it.title}
+                            qty={it.qty}
+                            max={QTY_LIMITS[it.id]}
+                            onSet={setQty}
+                            className="w-12 text-center font-bold text-sm bg-transparent border border-border rounded"
                           />
-                          <button onClick={() => inc(it.id)} className="w-7 h-7 rounded-full bg-primary text-primary-foreground shadow flex items-center justify-center"><Plus className="w-3.5 h-3.5" /></button>
+                          <button type="button" onClick={() => inc(it.id)} disabled={it.qty >= Math.min(QTY_LIMITS[it.id] ?? MAX_QTY, MAX_QTY)} aria-label={`${t('Öka antal', 'Increase quantity')}: ${NAME_BY_ID[it.id] ? pickL(NAME_BY_ID[it.id]) : it.title}`} className="w-7 h-7 rounded-full bg-primary text-primary-foreground shadow flex items-center justify-center disabled:opacity-30"><Plus className="w-3.5 h-3.5" /></button>
                         </div>
                       </div>
                     ))
@@ -2253,108 +2162,23 @@ const Meny = () => {
                     </p>
                   )}
                 </div>
-              </motion.div>
-            </div>
+            </DialogShell>
           )}
 
           {/* Checkout / Survey Modal */}
           {checkoutOpen && (
-            <div
-              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-              onMouseDown={(e) => {
-                if (!offerSent && e.target === e.currentTarget) setCheckoutOpen(false);
-              }}
-            >
-              <motion.div
-                initial={{ y: 100, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                onMouseDown={e => e.stopPropagation()}
-                onClick={e => e.stopPropagation()}
-                className="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl"
-              >
-                <div className="flex items-center justify-between p-5 border-b border-border">
-                  <h3 className="font-display font-extrabold uppercase text-xl">
-                    {t('Offertförfrågan', 'Inquiry details')}
-                  </h3>
-                  <button onClick={() => setCheckoutOpen(false)} aria-label={t('Stäng', 'Close')} className="p-2 hover:bg-muted rounded-full">
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-                {offerSent ? (
-                  <div className="p-10 text-center flex-1 flex flex-col items-center justify-center">
-                    <div className="w-16 h-16 rounded-full bg-secondary text-white flex items-center justify-center mb-4">
-                      <Send className="w-7 h-7" />
-                    </div>
-                    <h4 className="font-display font-extrabold text-2xl uppercase mb-2">{t('Tack!', 'Thank you!')}</h4>
-                    <p className="text-foreground/70">{t('Vi återkommer med en offert inom kort.', 'We will get back to you with an offer shortly.')}</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSendOffer} className="flex-1 overflow-y-auto p-5 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="block">
-                        <span className="text-xs font-bold block mb-1">{t('Namn', 'Name')}</span>
-                        <input required value={offerForm.name} onChange={e => setOfferForm({ ...offerForm, name: e.target.value })} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
-                      </label>
-                      <label className="block">
-                        <span className="text-xs font-bold block mb-1">{t('Antal gäster', 'Number of guests')}</span>
-                        <input type="number" min="1" required value={offerForm.guests} onChange={e => setOfferForm({ ...offerForm, guests: e.target.value })} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
-                      </label>
-                      <label className="block">
-                        <span className="text-xs font-bold block mb-1">{t('E-post', 'Email')}</span>
-                        <input type="email" required value={offerForm.email} onChange={e => setOfferForm({ ...offerForm, email: e.target.value })} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
-                      </label>
-                      <label className="block">
-                        <span className="text-xs font-bold block mb-1">{t('Telefon', 'Phone')}</span>
-                        <input type="tel" value={offerForm.phone} onChange={e => setOfferForm({ ...offerForm, phone: e.target.value })} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
-                      </label>
-                      <label className="block sm:col-span-2">
-                        <span className="text-xs font-bold block mb-1">{t('Datum för eventet', 'Event date')}</span>
-                        <input type="date" required min={new Date().toISOString().split('T')[0]} value={offerForm.date} onChange={e => setOfferForm({ ...offerForm, date: e.target.value })} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
-                      </label>
-                      <label className="block sm:col-span-2">
-                        <span className="text-xs font-bold block mb-1">{t('Typ av event', 'Event type')}</span>
-                        <select required value={offerForm.eventType} onChange={e => setOfferForm({ ...offerForm, eventType: e.target.value })} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm bg-card">
-                          <option value="">{t('Välj...', 'Choose...')}</option>
-                          <option value="privat">{t('Privat fest', 'Private party')}</option>
-                          <option value="företag">{t('Företagsevent', 'Corporate event')}</option>
-                          <option value="bröllop">{t('Bröllop', 'Wedding')}</option>
-                          <option value="födelsedag">{t('Födelsedag', 'Birthday')}</option>
-                          <option value="studentfest">{t('Studentfest', 'Graduation party')}</option>
-                          <option value="festival">Festival</option>
-                          <option value="annat">{t('Annat', 'Other')}</option>
-                        </select>
-                      </label>
-                    </div>
-                    <label className="block">
-                      <span className="text-xs font-bold block mb-1">{t('Allergier', 'Allergies')}</span>
-                      <input value={offerForm.allergies} onChange={e => setOfferForm({ ...offerForm, allergies: e.target.value })} placeholder={t('T.ex. nötter, gluten, laktos...', 'E.g. nuts, gluten, lactose...')} className="w-full h-11 px-3 rounded-lg border border-border focus:outline-none focus:border-primary text-sm" />
-                    </label>
-                    <label className="block">
-                      <span className="text-xs font-bold block mb-1">{t('Anteckningar', 'Notes')}</span>
-                      <textarea rows={3} value={offerForm.notes} onChange={e => setOfferForm({ ...offerForm, notes: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-border focus:outline-none focus:border-primary text-sm resize-none" />
-                    </label>
-                    <div className="bg-muted/50 rounded-lg p-3">
-                      <p className="text-xs font-bold mb-1">{t('Sammanfattning', 'Summary')}</p>
-                      <ul className="text-xs text-foreground/70 space-y-0.5">
-                        {selectedEntries.map(it => (
-                          <li key={it.id} className="flex justify-between"><span>{it.title}</span><span className="font-bold">×{it.qty}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-                    <button
-                      type="submit"
-                      className="w-full h-12 rounded-xl font-display font-bold uppercase tracking-wide text-white flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
-                      style={{ background: 'linear-gradient(90deg, #E8186D, #F07020)' }}
-                    >
-                      <Send className="w-4 h-4" />
-                      {t('Skicka offert', 'Send inquiry')}
-                    </button>
-                  </form>
-                )}
-              </motion.div>
-            </div>
+            <CheckoutDialog
+              entries={selectedEntries}
+              orderTotal={orderTotal}
+              draftRef={offerDraft}
+              requestIdRef={offerRequestId}
+              onClear={clear}
+              onClose={() => setCheckoutOpen(false)}
+              onDone={() => { setCheckoutOpen(false); setBasketOpen(false); }}
+            />
           )}
         </section>
+        </>)}
         </div>
               <TrustQuotes seed="meny" count={3} variant="light" headingSv="Vad våra kunder säger" headingEn="What Our Clients Say" />
       </main>

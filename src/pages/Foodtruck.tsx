@@ -76,7 +76,7 @@ const Foodtruck = () => {
           'Boka vår färgsprakande foodtruck för företagsevent, festival, bröllop eller invigning i Malmö & Skåne. Afro-karibisk smakupplevelse på plats.',
           'Book our colorful food truck for corporate events, festivals, weddings or openings in Malmö & Skåne. Afro-Caribbean taste experience on site.'
         )}
-        canonical="https://www.flavorboss.se/foodtruck"
+        canonical="https://flavorboss.se/foodtruck"
       />
 
       <div className="relative min-h-screen overflow-hidden">
@@ -120,7 +120,7 @@ const Foodtruck = () => {
         ))}
 
         {/* Main content */}
-        <main className="relative z-10 container-site pt-32 pb-24 min-h-screen">
+        <main id="main-content" className="relative z-10 container-site pt-32 pb-24 min-h-screen">
           {/* Företagsevent / Privat Event toggle */}
           <div className="relative z-20 flex justify-center pt-4">
             <div

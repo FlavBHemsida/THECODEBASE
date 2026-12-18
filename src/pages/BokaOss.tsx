@@ -1,12 +1,13 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { postJson, PostRejectedError } from '@/lib/postJson';
+import { requestIdFor, type RequestIdState } from '@/lib/requestId';
+import { trimFields, newRequestId, isValidGuestCount } from '@/hooks/useCateringBasket';
+import { localDateString } from '@/lib/localDate';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAdventurePath } from '@/lib/adventureLaunch';
 import SEOHead from '@/components/SEOHead';
-import SectionDivider from '@/components/SectionDivider';
-import { Mail, Phone, MapPin, Info, Route } from 'lucide-react';
-import { Check } from 'lucide-react';
+import { Mail, Phone, MapPin, Info, Route, Check } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import heroBooking from '@/assets/hero-booking.webp';
 import turkosDividerPattern from '@/assets/pattern-turkos-divider.webp';
@@ -19,16 +20,18 @@ const fadeUp = {
   transition: { duration: 0.5, ease: [0.25, 1, 0.5, 1] as const },
 };
 
+const MAX_BOKA_GUESTS = 10000;
+
 const BokaOss = () => {
   const { t } = useLanguage();
   const adventurePath = useAdventurePath();
   const [form, setForm] = useState({
-    name: '', email: '', phone: '', address: '', date: '', maxGuests: '', minGuests: '', eventType: '', specialDiet: '', deliveryMethod: '', menu: '', message: '',
+    name: '', email: '', phone: '', address: '', date: '', maxGuests: '', minGuests: '', eventType: '', specialDiet: '', deliveryMethod: '', message: '',
   });
   const [menus, setMenus] = useState<string[]>([]);
   const toggleMenu = (value: string) =>
     setMenus(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateString();
   const [extras, setExtras] = useState({
     djFullon: false,
     djBoost: false,
@@ -46,38 +49,50 @@ const BokaOss = () => {
     bokaPatricia: false,
   });
 
+  const minAboveMax = !!form.minGuests && !!form.maxGuests && Number(form.minGuests) > Number(form.maxGuests);
+  const [staffTipOpen, setStaffTipOpen] = useState(false);
   const toggleExtra = (key: keyof typeof extras) => setExtras(prev => ({ ...prev, [key]: !prev[key] }));
 
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  // 'send' = the server answered with an error; 'unknown' = no answer (timeout/offline), so it may have arrived.
+  const [submitError, setSubmitError] = useState<'send' | 'unknown' | 'fields' | null>(null);
+  const requestIdRef = useRef<RequestIdState | null>(null);
   const sentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (sent) {
       sentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sentRef.current?.focus({ preventScroll: true });
     }
   }, [sent]);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
+    if (minAboveMax) return;
+    const clean = trimFields(form);
+    const guestsOk = (v: string) => v === '' || isValidGuestCount(v, MAX_BOKA_GUESTS);
+    if (!clean.name || !clean.email || !clean.phone || !clean.address || !clean.date || !guestsOk(clean.maxGuests) || !guestsOk(clean.minGuests)) {
+      setSubmitError('fields');
+      return;
+    }
+    setSubmitError(null);
     setSubmitting(true);
     try {
+      const extrasChosen = Object.entries(extras).filter(([, v]) => v).map(([k]) => k);
+      // Same content as a failed attempt -> same id, so n8n can drop a duplicate; changed content -> new id.
+      requestIdRef.current = requestIdFor(requestIdRef.current, JSON.stringify([clean, menus, extrasChosen]), newRequestId);
       const payload = {
-        ...form,
+        ...clean,
+        request_id: requestIdRef.current.id,
+        menu: '', // legacy key kept for the n8n workflow; the form now sends `menus`
         menus,
-        extras: Object.entries(extras)
-          .filter(([, v]) => v)
-          .map(([k]) => k),
+        extras: extrasChosen,
       };
-      const options = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      };
-      const res = await fetch('https://meggamind.app.n8n.cloud/webhook/CateringBokaOss', options);
-      if (!res.ok) throw new Error('Request failed');
+      await postJson('https://meggamind.app.n8n.cloud/webhook/CateringBokaOss', payload);
+      requestIdRef.current = null;
       setSent(true);
-      setForm({ name: '', email: '', phone: '', address: '', date: '', maxGuests: '', minGuests: '', eventType: '', specialDiet: '', deliveryMethod: '', menu: '', message: '' });
+      setForm({ name: '', email: '', phone: '', address: '', date: '', maxGuests: '', minGuests: '', eventType: '', specialDiet: '', deliveryMethod: '', message: '' });
       setMenus([]);
       setExtras({
         djFullon: false,
@@ -95,12 +110,12 @@ const BokaOss = () => {
         exklusivVardinna: false,
         bokaPatricia: false,
       });
-    } catch {
-      alert(t('Något gick fel. Försök igen senare.', 'Something went wrong. Please try again later.'));
+    } catch (err) {
+      setSubmitError(err instanceof PostRejectedError ? 'send' : 'unknown');
     } finally {
       setSubmitting(false);
     }
-  }, [form, extras, t]);
+  }, [form, menus, extras, minAboveMax]);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -150,7 +165,7 @@ const BokaOss = () => {
   const checkboxClass = (checked: boolean) =>
     `w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all duration-200 ${
       checked ? 'bg-primary border-primary' : 'border-muted-foreground/40 bg-card'
-    }`;
+    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`;
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -160,7 +175,7 @@ const BokaOss = () => {
           'Boka Sveriges bästa afro-karibiska catering och foodtruck för ditt event. Välj datum, eventtyp och antal gäster direkt här.',
           'Book Sweden\'s best Afro-Caribbean catering and food truck for your event.'
         )}
-        canonical="https://www.flavorboss.se/boka-oss"
+        canonical="https://flavorboss.se/boka-oss"
         jsonLd={jsonLd}
       />
       <main id="main-content">
@@ -225,6 +240,9 @@ const BokaOss = () => {
             {sent ? (
               <motion.div
                 ref={sentRef}
+                role="status"
+                aria-live="polite"
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
@@ -260,6 +278,13 @@ const BokaOss = () => {
                 >
                   {t('Vi har tagit emot din förfrågan och återkommer till dig så snart som möjligt.', 'We have received your inquiry and will get back to you as soon as possible.')}
                 </motion.p>
+                <button
+                  type="button"
+                  onClick={() => setSent(false)}
+                  className="inline-flex items-center justify-center h-12 px-6 rounded-xl font-display font-bold uppercase tracking-wide text-sm border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  {t('Skicka en ny förfrågan', 'Send another inquiry')}
+                </button>
               </motion.div>
             ) : (
             <motion.form initial={{ opacity: 1, y: 0 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.3 }} onSubmit={handleSubmit} className="bg-card rounded-2xl md:rounded-3xl p-4 md:p-12 shadow-xl space-y-5 md:space-y-6">
@@ -267,33 +292,33 @@ const BokaOss = () => {
               {/* Namn */}
               <div>
                 <label htmlFor="name" className="text-sm font-bold mb-1 block">{t('Namn', 'Name')}</label>
-                <input id="name" type="text" required className={inputClass} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+                <input id="name" type="text" required maxLength={100} className={inputClass} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {/* E-post */}
                 <div>
                   <label htmlFor="email" className="text-sm font-bold mb-1 block">{t('E-post', 'Email')}</label>
-                  <input id="email" type="email" required className={inputClass} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+                  <input id="email" type="email" required maxLength={254} className={inputClass} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
                 </div>
                 {/* Telefon */}
                 <div>
                   <label htmlFor="phone" className="text-sm font-bold mb-1 block">{t('Telefon', 'Phone')}</label>
-                  <input id="phone" type="tel" required className={inputClass} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+                  <input id="phone" type="tel" required maxLength={30} className={inputClass} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
                 </div>
               </div>
 
               {/* Adress/stad */}
               <div>
                 <label htmlFor="address" className="text-sm font-bold mb-1 block">{t('Adress/stad', 'Address/city')}</label>
-                <input id="address" type="text" required className={inputClass} value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
+                <input id="address" type="text" required maxLength={200} className={inputClass} value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {/* Datum */}
                 <div>
                    <label htmlFor="date" className="text-sm font-bold mb-1 block">{t('Datum', 'Date')}</label>
-                  <input id="date" type="date" min={todayStr} className={inputClass} value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
+                  <input id="date" type="date" required min={todayStr} className={inputClass} value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
                 </div>
                 {/* Typ av event */}
                 <div>
@@ -314,26 +339,24 @@ const BokaOss = () => {
                 {/* Maxantal gäster */}
                 <div>
                   <label htmlFor="maxGuests" className="text-sm font-bold mb-1 block">{t('Maxantal (gäster)', 'Max number of guests')}</label>
-                  <input id="maxGuests" type="number" min={form.minGuests || "1"} className={inputClass} value={form.maxGuests} onChange={e => setForm({ ...form, maxGuests: e.target.value })} />
+                  <input id="maxGuests" type="number" min={form.minGuests || "1"} max={MAX_BOKA_GUESTS} className={inputClass} value={form.maxGuests} onChange={e => setForm({ ...form, maxGuests: e.target.value })} />
                 </div>
                 {/* Minimumantal gäster */}
                 <div>
                   <label htmlFor="minGuests" className="text-sm font-bold mb-1 block">{t('Minimumantal (gäster)', 'Min number of guests')}</label>
-                  <input id="minGuests" type="number" min="1" max={form.maxGuests || undefined} className={inputClass} value={form.minGuests} onChange={e => {
-                    const val = e.target.value;
-                    if (form.maxGuests && val && Number(val) > Number(form.maxGuests)) {
-                      setForm({ ...form, minGuests: form.maxGuests });
-                    } else {
-                      setForm({ ...form, minGuests: val });
-                    }
-                  }} />
+                  <input id="minGuests" type="number" min="1" max={Math.min(Number(form.maxGuests) || MAX_BOKA_GUESTS, MAX_BOKA_GUESTS)} aria-invalid={minAboveMax} aria-describedby={minAboveMax ? 'minGuests-error' : undefined} className={inputClass} value={form.minGuests} onChange={e => setForm({ ...form, minGuests: e.target.value })} />
+                  {minAboveMax && (
+                    <p id="minGuests-error" role="alert" className="mt-1 text-xs font-semibold text-destructive">
+                      {t('Minimumantalet kan inte vara högre än maxantalet.', 'The minimum cannot be higher than the maximum.')}
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Specialkost */}
               <div>
                 <label htmlFor="specialDiet" className="text-sm font-bold mb-1 block">{t('Specialkost', 'Special dietary needs')}</label>
-                <input id="specialDiet" type="text" placeholder={t('T.ex. vegetariskt, glutenfritt, allergier...', 'E.g. vegetarian, gluten-free, allergies...')} className={inputClass} value={form.specialDiet} onChange={e => setForm({ ...form, specialDiet: e.target.value })} />
+                <input id="specialDiet" type="text" maxLength={300} placeholder={t('T.ex. vegetariskt, glutenfritt, allergier...', 'E.g. vegetarian, gluten-free, allergies...')} className={inputClass} value={form.specialDiet} onChange={e => setForm({ ...form, specialDiet: e.target.value })} />
               </div>
 
               {/* Leveranssätt */}
@@ -358,14 +381,14 @@ const BokaOss = () => {
                     const selected = menus.includes(opt.value);
                     return (
                       <label key={opt.value} className={radioClass(selected)}>
-                        <span className={`mt-0.5 w-5 h-5 rounded-md border-2 flex-shrink-0 flex items-center justify-center transition-all ${selected ? 'border-primary bg-primary' : 'border-muted-foreground/40'}`}>
-                          {selected && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                        <input type="checkbox" value={opt.value} className="peer sr-only" checked={selected} onChange={() => toggleMenu(opt.value)} />
+                        <span className={`mt-0.5 w-5 h-5 rounded-md border-2 flex-shrink-0 flex items-center justify-center transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${selected ? 'border-primary bg-primary' : 'border-muted-foreground/40'}`}>
+                          {selected && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                         </span>
                         <div>
                           <span className="font-bold text-sm">{opt.label}</span>
                           <p className="text-xs text-muted-foreground mt-0.5">{opt.desc}</p>
                         </div>
-                        <input type="checkbox" value={opt.value} className="sr-only" checked={selected} onChange={() => toggleMenu(opt.value)} />
                       </label>
                     );
                   })}
@@ -385,38 +408,38 @@ const BokaOss = () => {
                   </p>
                   <div className="space-y-2">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('djFullon')} className={checkboxClass(extras.djFullon)}>
-                        {extras.djFullon && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.djFullon} aria-labelledby="extra-djFullon-label" onClick={() => toggleExtra('djFullon')} className={checkboxClass(extras.djFullon)}>
+                        {extras.djFullon && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">DJ Full-on Flavor</span>
+                        <span id="extra-djFullon-label" className="text-sm font-semibold group-hover:text-primary transition-colors">DJ Full-on Flavor</span>
                         <p className="text-xs text-muted-foreground">{t('Professionellt klubb-setup med ljud & ljus', 'Professional club setup with sound & lights')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('djBoost')} className={checkboxClass(extras.djBoost)}>
-                        {extras.djBoost && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.djBoost} aria-labelledby="extra-djBoost-label" onClick={() => toggleExtra('djBoost')} className={checkboxClass(extras.djBoost)}>
+                        {extras.djBoost && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">DJ Flavor Boost</span>
+                        <span id="extra-djBoost-label" className="text-sm font-semibold group-hover:text-primary transition-colors">DJ Flavor Boost</span>
                         <p className="text-xs text-muted-foreground">{t('Musikvagn + high-energy mix', 'Music wagon + high-energy mix')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('popupMascot')} className={checkboxClass(extras.popupMascot)}>
-                        {extras.popupMascot && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.popupMascot} aria-labelledby="extra-popupMascot-label" onClick={() => toggleExtra('popupMascot')} className={checkboxClass(extras.popupMascot)}>
+                        {extras.popupMascot && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Pop-up Mascot Show', 'Pop-up Mascot Show')}</span>
+                        <span id="extra-popupMascot-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Pop-up Mascot Show', 'Pop-up Mascot Show')}</span>
                         <p className="text-xs text-muted-foreground">{t('Vår färgsprakande maskot dansar & skojar med gästerna och gör en show under cirka 20-30min', 'Our colorful mascot dances & jokes with guests, putting on a show for about 20-30 min')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('fullMascot')} className={checkboxClass(extras.fullMascot)}>
-                        {extras.fullMascot && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.fullMascot} aria-labelledby="extra-fullMascot-label" onClick={() => toggleExtra('fullMascot')} className={checkboxClass(extras.fullMascot)}>
+                        {extras.fullMascot && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Full Mascot Experience', 'Full Mascot Experience')}</span>
+                        <span id="extra-fullMascot-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Full Mascot Experience', 'Full Mascot Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Maskoten minglar, dansar och sprider energi under eventet. På plats i 2h varav ca 1h är showtime och dans.', 'The mascot mingles, dances and spreads energy throughout the event. On site for 2h, of which about 1h is showtime and dancing.')}</p>
                       </div>
                     </label>
@@ -430,20 +453,20 @@ const BokaOss = () => {
                   </p>
                   <div className="space-y-2">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('decoMedium')} className={checkboxClass(extras.decoMedium)}>
-                        {extras.decoMedium && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.decoMedium} aria-labelledby="extra-decoMedium-label" onClick={() => toggleExtra('decoMedium')} className={checkboxClass(extras.decoMedium)}>
+                        {extras.decoMedium && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Medium Dekoration', 'Medium Decoration')}</span>
+                        <span id="extra-decoMedium-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Medium Dekoration', 'Medium Decoration')}</span>
                         <p className="text-xs text-muted-foreground">{t('Temadekor, lyktor & blomsterinslag', 'Themed decor, lanterns & floral touches')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('decoLuxury')} className={checkboxClass(extras.decoLuxury)}>
-                        {extras.decoLuxury && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.decoLuxury} aria-labelledby="extra-decoLuxury-label" onClick={() => toggleExtra('decoLuxury')} className={checkboxClass(extras.decoLuxury)}>
+                        {extras.decoLuxury && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Lyxdekoration', 'Luxury Decoration')}</span>
+                        <span id="extra-decoLuxury-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Lyxdekoration', 'Luxury Decoration')}</span>
                         <p className="text-xs text-muted-foreground">{t('Den kompletta afro-karibiska förvandlingen', 'The full Afro-Caribbean transformation')}</p>
                       </div>
                     </label>
@@ -457,29 +480,29 @@ const BokaOss = () => {
                   </p>
                   <div className="space-y-2">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('grillUpplevelse')} className={checkboxClass(extras.grillUpplevelse)}>
-                        {extras.grillUpplevelse && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.grillUpplevelse} aria-labelledby="extra-grillUpplevelse-label" onClick={() => toggleExtra('grillUpplevelse')} className={checkboxClass(extras.grillUpplevelse)}>
+                        {extras.grillUpplevelse && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Grillupplevelse', 'Grill Experience')}</span>
+                        <span id="extra-grillUpplevelse-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Grillupplevelse', 'Grill Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Låt vår grillmaster bjuda på en väldoftande upplevelse; grillad Jamaican Fusioned Jerk direkt från grillen. Inkl. personal på plats och service.', 'Let our grill master offer a fragrant experience; grilled Jamaican Fusioned Jerk straight off the grill. Incl. staff on site and service.')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('foodtruckUpplevelse')} className={checkboxClass(extras.foodtruckUpplevelse)}>
-                        {extras.foodtruckUpplevelse && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.foodtruckUpplevelse} aria-labelledby="extra-foodtruckUpplevelse-label" onClick={() => toggleExtra('foodtruckUpplevelse')} className={checkboxClass(extras.foodtruckUpplevelse)}>
+                        {extras.foodtruckUpplevelse && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Foodtruckupplevelse', 'Food Truck Experience')}</span>
+                        <span id="extra-foodtruckUpplevelse-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Foodtruckupplevelse', 'Food Truck Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Upplev äkta Afro-Karibiska smaker serverade från vår färgstarka foodtruck. En levande kulinarisk resa, musik och energi som mättar alla era sinnen.', 'Experience genuine Afro-Caribbean flavors served from our colorful food truck. A lively culinary journey, music and energy that satisfies all your senses.')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('bufféUpplevelse')} className={checkboxClass(extras.bufféUpplevelse)}>
-                        {extras.bufféUpplevelse && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.bufféUpplevelse} aria-labelledby="extra-buffeUpplevelse-label" onClick={() => toggleExtra('bufféUpplevelse')} className={checkboxClass(extras.bufféUpplevelse)}>
+                        {extras.bufféUpplevelse && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Catering Bufféupplevelse', 'Catering Buffet Experience')}</span>
+                        <span id="extra-buffeUpplevelse-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Catering Bufféupplevelse', 'Catering Buffet Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Njut av en varm och riklig buffé. Välj ditt önskade leveranssätt så tar vi hand om resten.', 'Enjoy a warm and generous buffet. Choose your preferred delivery method and we take care of the rest.')}</p>
                       </div>
                     </label>
@@ -493,20 +516,20 @@ const BokaOss = () => {
                   </p>
                   <div className="space-y-2">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('boozeTruck')} className={checkboxClass(extras.boozeTruck)}>
-                        {extras.boozeTruck && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.boozeTruck} aria-labelledby="extra-boozeTruck-label" onClick={() => toggleExtra('boozeTruck')} className={checkboxClass(extras.boozeTruck)}>
+                        {extras.boozeTruck && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Flavor-Booze Truck Experience', 'Flavor-Booze Truck Experience')}</span>
+                        <span id="extra-boozeTruck-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Flavor-Booze Truck Experience', 'Flavor-Booze Truck Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Upplev vår färgsprakande bartruck fylld med Afro-Karibiska smaker, musik & good vibes!', 'Experience our colorful bar truck filled with Afro-Caribbean flavors, music & good vibes!')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('boozeBar')} className={checkboxClass(extras.boozeBar)}>
-                        {extras.boozeBar && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.boozeBar} aria-labelledby="extra-boozeBar-label" onClick={() => toggleExtra('boozeBar')} className={checkboxClass(extras.boozeBar)}>
+                        {extras.boozeBar && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Flavor-Booze Bar Experience', 'Flavor-Booze Bar Experience')}</span>
+                        <span id="extra-boozeBar-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Flavor-Booze Bar Experience', 'Flavor-Booze Bar Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Smak, rytm & vibes - direkt från vår Flavor-Booze Bar!', 'Flavor, rhythm & vibes - straight from our Flavor-Booze Bar!')}</p>
                       </div>
                     </label>
@@ -520,19 +543,24 @@ const BokaOss = () => {
                   </p>
                   <div className="space-y-2">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('servingStaff')} className={checkboxClass(extras.servingStaff)}>
-                        {extras.servingStaff && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.servingStaff} aria-labelledby="extra-servingStaff-label" onClick={() => toggleExtra('servingStaff')} className={checkboxClass(extras.servingStaff)}>
+                        {extras.servingStaff && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div className="flex items-start gap-1.5">
                         <div>
-                          <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Serveringspersonal', 'Serving Staff')}</span>
+                          <span id="extra-servingStaff-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Serveringspersonal', 'Serving Staff')}</span>
                           <p className="text-xs text-muted-foreground">{t('Professionellt team för mat & dryck', 'Professional team to handle food & drinks')}</p>
                         </div>
-                        <Tooltip>
+                        <Tooltip open={staffTipOpen} onOpenChange={setStaffTipOpen}>
                           <TooltipTrigger asChild>
-                            <span className="mt-0.5 cursor-help">
-                              <Info className="w-3.5 h-3.5 text-primary/70" />
-                            </span>
+                            <button
+                              type="button"
+                              aria-label={t('Mer information om serveringspersonal', 'More information about serving staff')}
+                              onClick={e => { e.preventDefault(); setStaffTipOpen(o => !o); }}
+                              className="mt-0.5 cursor-help rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <Info className="w-3.5 h-3.5 text-primary/70" aria-hidden="true" />
+                            </button>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-[220px] text-xs">
                             {t('Rekommenderas för 40+ gäster för en smidig bufféupplevelse.', 'Recommended for 40+ guests to ensure a smooth buffet flow.')}
@@ -541,20 +569,20 @@ const BokaOss = () => {
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('exklusivVardinna')} className={checkboxClass(extras.exklusivVardinna)}>
-                        {extras.exklusivVardinna && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.exklusivVardinna} aria-labelledby="extra-exklusivVardinna-label" onClick={() => toggleExtra('exklusivVardinna')} className={checkboxClass(extras.exklusivVardinna)}>
+                        {extras.exklusivVardinna && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Exklusiv värdinna upplevelse', 'Exclusive Hostess Experience')}</span>
+                        <span id="extra-exklusivVardinna-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Exklusiv värdinna upplevelse', 'Exclusive Hostess Experience')}</span>
                         <p className="text-xs text-muted-foreground">{t('Boka en av våra professionella värdinnor för en mer avslappnad fest. Värdinnan tar hand om allt så att du kan njuta fullt ut.', 'Book one of our professional hostesses for a more relaxed party. The hostess takes care of everything so you can fully enjoy yourself.')}</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer group">
-                      <button type="button" onClick={() => toggleExtra('bokaPatricia')} className={checkboxClass(extras.bokaPatricia)}>
-                        {extras.bokaPatricia && <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                      <button type="button" role="checkbox" aria-checked={extras.bokaPatricia} aria-labelledby="extra-bokaPatricia-label" onClick={() => toggleExtra('bokaPatricia')} className={checkboxClass(extras.bokaPatricia)}>
+                        {extras.bokaPatricia && <svg aria-hidden="true" className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </button>
                       <div>
-                        <span className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Boka Patricia Dianda #flavorbosstrich som exklusiv värdinna', 'Book Patricia Dianda #flavorbosstrich as exclusive hostess')}</span>
+                        <span id="extra-bokaPatricia-label" className="text-sm font-semibold group-hover:text-primary transition-colors">{t('Boka Patricia Dianda #flavorbosstrich som exklusiv värdinna', 'Book Patricia Dianda #flavorbosstrich as exclusive hostess')}</span>
                       </div>
                     </label>
                   </div>
@@ -564,8 +592,17 @@ const BokaOss = () => {
               {/* Message */}
               <div>
                 <label htmlFor="message" className="text-sm font-bold mb-1 block">{t('Meddelande / Önskemål', 'Message / Requests')}</label>
-                <textarea id="message" rows={4} className="px-4 py-3 rounded-xl bg-card shadow-[0_0_0_1px_hsl(var(--border))] focus:shadow-[0_0_0_2px_hsl(var(--ring))] focus:outline-none text-foreground text-sm font-body w-full transition-shadow resize-none" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} />
+                <textarea id="message" rows={4} maxLength={3000} className="px-4 py-3 rounded-xl bg-card shadow-[0_0_0_1px_hsl(var(--border))] focus:shadow-[0_0_0_2px_hsl(var(--ring))] focus:outline-none text-foreground text-sm font-body w-full transition-shadow resize-none" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} />
               </div>
+              {submitError && (
+                <p role="alert" className="text-sm font-bold text-destructive bg-destructive/10 border border-destructive/30 rounded-lg p-3">
+                  {submitError === 'fields'
+                    ? t('Fyll i namn, e-post, telefon, adress och datum, och ange ett giltigt antal gäster (1–10000).', 'Please fill in name, email, phone, address and date, and enter a valid number of guests (1–10000).')
+                    : submitError === 'send'
+                      ? t('Vi kunde inte skicka din förfrågan. Dina uppgifter finns kvar, försök igen eller mejla oss på info@flavorboss.se.', "We couldn't send your request. Your details are kept, so try again or email us at info@flavorboss.se.")
+                      : t('Vi fick inget svar, och din förfrågan kan redan ha tagits emot. Kontrollera din e-post eller telefon innan du skickar igen, eller mejla oss på info@flavorboss.se.', "We got no response, and your request may already have been received. Please check your email or phone before sending again, or email us at info@flavorboss.se.")}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={submitting}

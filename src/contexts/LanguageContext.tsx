@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 
 type Language = 'sv' | 'en';
 
@@ -17,6 +17,7 @@ const LanguageContext = createContext<LanguageContextType>({
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>('sv');
   const toggleLang = useCallback(() => setLang(l => l === 'sv' ? 'en' : 'sv'), []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const t = useCallback((sv: string, en: string) => lang === 'sv' ? sv : en, [lang]);
   return (
     <LanguageContext.Provider value={{ lang, toggleLang, t }}>

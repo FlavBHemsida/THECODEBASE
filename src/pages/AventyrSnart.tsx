@@ -33,7 +33,7 @@ const AventyrSnart = () => {
       { value: pad(minutes), label: t('MINUTER', 'MINUTES') },
       { value: pad(seconds), label: t('SEKUNDER', 'SECONDS') },
     ],
-    [days, hours, minutes, seconds, lang]
+    [days, hours, minutes, seconds, t]
   );
 
   const launchLabel = ADVENTURE_LAUNCH_DATE.toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', {
@@ -50,7 +50,7 @@ const AventyrSnart = () => {
           'Något stort är på väg. Vårt Äventyr — en interaktiv resa genom Flavor-Boss historia — släpps snart.',
           'Something big is on its way. Our Adventure — an interactive journey through Flavor-Boss history — launches soon.'
         )}
-        canonical="https://www.flavorboss.se/aventyr-snart"
+        canonical="https://flavorboss.se/aventyr-snart"
       />
       <main
         id="main-content"

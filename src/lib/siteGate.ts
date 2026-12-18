@@ -19,3 +19,11 @@ export const onSiteEntered = (cb: () => void) => {
     listeners.delete(cb);
   };
 };
+
+/** Lowercase and strip trailing slashes so `/Var-Resa/` matches `/var-resa`. */
+export const normalizePath = (pathname: string): string => {
+  const p = pathname.toLowerCase().replace(/\/+$/, '');
+  return p === '' ? '/' : p;
+};
+
+export const isJourneyPath = (pathname: string): boolean => normalizePath(pathname) === '/var-resa';

@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useModalFocus } from '@/hooks/useModalFocus';
+import { safeGet, safeSet } from '@/lib/safeStorage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Instagram, Facebook } from 'lucide-react';
 import logoImg from '@/assets/logo-cutout.webp';
-import { isSiteEntered, onSiteEntered } from '@/lib/siteGate';
+import { isJourneyPath, isSiteEntered, normalizePath, onSiteEntered } from '@/lib/siteGate';
+import { lockScroll } from '@/lib/scrollLock';
 import bananaPlant from '@/assets/popup-banana-plant.webp';
 
 import patternPalm from '@/assets/journey/pattern-palm.png';
@@ -29,20 +34,58 @@ const floatingIcons = [
   { src: patternPalm3, size: 75, x: '78%', y: '22%', delay: 1.2 },
 ];
 
+// Fallback for when sessionStorage is blocked: remember in memory that the popup
+// was already shown so it does not reopen on every return to a page.
+let shownInMemory = false;
+
 const CampaignPopup = () => {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
+  const { pathname } = useLocation();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
+  // /var-resa has its own landing/intro; never open the popup over it.
+  const suppressed = isJourneyPath(pathname);
+
+  useModalFocus(open, dialogRef, () => setOpen(false));
+
+  // Already open when the route changes to /var-resa: close it.
+  useEffect(() => {
+    if (suppressed) setOpen(false);
+  }, [suppressed]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (sessionStorage.getItem('fb-campaign-popup-shown') === '1') return;
+    if (suppressed) return;
+    if (shownInMemory || safeGet('session', 'fb-campaign-popup-shown') === '1') return;
     // Wait until the entry gate is passed, otherwise the popup opens hidden
     // behind the gate (z-[100] vs z-[9999]) while body scroll is still locked.
     let timer: number | undefined;
+    // Never interrupt someone typing, a form page, or another open dialog
+    // (menu, basket, checkout): re-check a few seconds later instead.
+    const isBusy = () => {
+      const el = document.activeElement;
+      const typing =
+        el instanceof HTMLElement &&
+        (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      return (
+        typing ||
+        normalizePath(pathnameRef.current) === '/boka-oss' ||
+        !!document.querySelector('[role="dialog"][aria-modal="true"]')
+      );
+    };
+    const attempt = () => {
+      if (isBusy()) {
+        timer = window.setTimeout(attempt, 4000);
+        return;
+      }
+      setOpen(true);
+      shownInMemory = true;
+      safeSet('session', 'fb-campaign-popup-shown', '1');
+    };
     const start = () => {
-      timer = window.setTimeout(() => {
-        setOpen(true);
-        sessionStorage.setItem('fb-campaign-popup-shown', '1');
-      }, 6000);
+      timer = window.setTimeout(attempt, 6000);
     };
     const unsubscribe = isSiteEntered() ? undefined : onSiteEntered(start);
     if (isSiteEntered()) start();
@@ -50,22 +93,18 @@ const CampaignPopup = () => {
       unsubscribe?.();
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, []);
+  }, [suppressed]);
 
   useEffect(() => {
     if (!open) return;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      // Always restore to '' — restoring a saved value could re-apply the
-      // entry gate's stale 'hidden' and leave the page unscrollable.
-      document.body.style.overflow = '';
-    };
+    return lockScroll();
   }, [open]);
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dialogRef}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -124,7 +163,7 @@ const CampaignPopup = () => {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Stäng"
+              aria-label={t('Stäng', 'Close')}
               className="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
@@ -168,17 +207,26 @@ const CampaignPopup = () => {
                 className="font-display font-extrabold uppercase tracking-tight leading-[0.95] text-2xl md:text-4xl"
                 style={{ color: '#ffe50f', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
               >
-                HUGO BOSS BACKAR FRÅN 75 % AV SIN INVÄNDNING
+                {t('HUGO BOSS BACKAR FRÅN 75 % AV SIN INVÄNDNING', 'HUGO BOSS BACKS DOWN FROM 75% OF ITS OBJECTION')}
               </h2>
 
               <p className="font-kurriCaps text-white text-sm md:text-lg mt-5 md:mt-6 leading-snug">
-                Efter 18 månaders juridisk process har Hugo Boss dragit tillbaka sin invändning i tre av fyra delar.
+                {t(
+                  'Efter 18 månaders juridisk process har Hugo Boss dragit tillbaka sin invändning i tre av fyra delar.',
+                  'After an 18-month legal process, Hugo Boss has withdrawn its objection in three out of four parts.'
+                )}
                 <br />
                 <br />
-                En stor delseger för Flavor-Boss. Men ärendet är inte över.
+                {t(
+                  'En stor delseger för Flavor-Boss. Men ärendet är inte över.',
+                  'A major partial victory for Flavor-Boss. But the case is not over.'
+                )}
                 <br />
                 <br />
-                Tack till alla som har stått med oss, delat vår historia och hjälpt oss att fortsätta kampen.
+                {t(
+                  'Tack till alla som har stått med oss, delat vår historia och hjälpt oss att fortsätta kampen.',
+                  'Thank you to everyone who has stood with us, shared our story and helped us keep fighting.'
+                )}
               </p>
 
               <p className="font-kurriCaps text-white text-sm md:text-base mt-5 md:mt-6 leading-snug">
@@ -188,7 +236,7 @@ const CampaignPopup = () => {
                   rel="noopener noreferrer"
                   className="underline decoration-2 underline-offset-4 hover:opacity-80 transition-opacity"
                 >
-                  Skriv under namninsamlingen &amp; dela din röst via länken här
+                  {t('Skriv under namninsamlingen & dela din röst via länken här', 'Sign the petition & share your voice via the link here')}
                 </a>
               </p>
 
@@ -199,7 +247,7 @@ const CampaignPopup = () => {
                   rel="noopener noreferrer"
                   className="underline decoration-2 underline-offset-4 hover:opacity-80 transition-opacity"
                 >
-                  Gofundme fundraiser
+                  {t('Gofundme-insamling', 'GoFundMe fundraiser')}
                 </a>
               </p>
 
@@ -207,9 +255,9 @@ const CampaignPopup = () => {
                 Swish: 1234989554, Flavor-Boss
                 <br />
                 <br />
-                Märk gåvan med #GoFlavorboss
+                {t('Märk gåvan med #GoFlavorboss', 'Label your donation with #GoFlavorboss')}
                 <br />
-                This isn't the end. It's just the next spicy chapter.
+                {t("Det här är inte slutet. Det är bara nästa kryddiga kapitel.", "This isn't the end. It's just the next spicy chapter.")}
               </p>
 
               {/* Social CTA — tilted & floating */}
@@ -229,11 +277,11 @@ const CampaignPopup = () => {
                   className="font-kurriCaps font-extrabold uppercase text-white leading-tight text-sm md:text-base tracking-wide"
                   style={{ textShadow: '0 2px 6px rgba(0,0,0,0.4)' }}
                 >
-                  FÖLJ OSS PÅ SOCIALA MEDIER FÖR UPPDATERING KRING VÅR KAMP!
+                  {t('FÖLJ OSS PÅ SOCIALA MEDIER FÖR UPPDATERING KRING VÅR KAMP!', 'FOLLOW US ON SOCIAL MEDIA FOR UPDATES ON OUR FIGHT!')}
                 </p>
                 <div className="flex items-center justify-center gap-3 mt-2 text-white">
-                  <Instagram className="w-5 h-5" />
-                  <Facebook className="w-5 h-5" />
+                  <Instagram className="w-5 h-5" aria-hidden="true" />
+                  <Facebook className="w-5 h-5" aria-hidden="true" />
                 </div>
               </motion.div>
             </div>

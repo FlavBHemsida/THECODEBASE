@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 import patternPalm from '@/assets/journey/pattern-palm.png';
 import patternArrow from '@/assets/journey/pattern-arrow.png';
@@ -59,10 +60,16 @@ interface AdventureGateProps {
 
 const AdventureGate = ({ onEnter, zIndexClass = 'z-50' }: AdventureGateProps) => {
   const { t } = useLanguage();
+  const ref = useRef<HTMLDivElement>(null);
+  useModalFocus(true, ref);
 
   return (
     <motion.div
-      className={`fixed inset-0 flex items-center justify-center ${zIndexClass} overflow-hidden`}
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('Följ äventyret', 'Follow the adventure')}
+      className={`fixed inset-0 flex items-center justify-center ${zIndexClass} overflow-hidden outline-none`}
       style={{
         background: 'linear-gradient(135deg, #ffae30, #ff612b)',
       }}

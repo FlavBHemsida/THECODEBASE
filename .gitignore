@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Reviewer screenshots
+misstakesi want you to look at/
+
+# Local Claude Code settings
+.claude/

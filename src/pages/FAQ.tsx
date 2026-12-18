@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
@@ -22,6 +22,7 @@ const faqItems = [
 
 const AccordionItem = ({ q, a, color, index }: { q: string; a: string; color: string; index: number }) => {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -30,13 +31,13 @@ const AccordionItem = ({ q, a, color, index }: { q: string; a: string; color: st
       transition={{ delay: index * 0.05, duration: 0.4 }}
       className={`rounded-2xl mb-3 overflow-hidden transition-all ${open ? 'shadow-lg' : 'shadow-sm'}`}
     >
-      <button onClick={() => setOpen(!open)} className={`w-full flex items-center justify-between p-5 text-left ${open ? color : 'bg-surface-dark'}`} aria-expanded={open}>
+      <button onClick={() => setOpen(!open)} className={`w-full flex items-center justify-between p-5 text-left ${open ? color : 'bg-surface-dark'}`} aria-expanded={open} aria-controls={open ? panelId : undefined}>
         <span className={`font-display text-sm font-bold uppercase pr-4 ${open ? 'text-primary-foreground' : 'text-surface-dark-foreground'}`}>{q}</span>
         <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-primary-foreground' : 'text-surface-dark-foreground/60'}`} />
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden bg-surface-dark">
+          <motion.div id={panelId} role="region" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden bg-surface-dark">
             <p className="text-body text-surface-dark-foreground/80 p-5 pt-0 text-sm">{a}</p>
           </motion.div>
         )}
@@ -52,15 +53,15 @@ const FAQ = () => {
   const right = faqItems.slice(half);
   const colors = ['bg-primary', 'bg-accent', 'bg-surface-green', 'bg-surface-dark'];
 
-  const jsonLd = {
+  const jsonLd = useMemo(() => ({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: faqItems.map(item => ({
       '@type': 'Question',
-      name: item.qSv,
-      acceptedAnswer: { '@type': 'Answer', text: item.aSv },
+      name: t(item.qSv, item.qEn),
+      acceptedAnswer: { '@type': 'Answer', text: t(item.aSv, item.aEn) },
     })),
-  };
+  }), [t]);
 
   return (
     <>
@@ -70,7 +71,7 @@ const FAQ = () => {
           'Svar på vanliga frågor om Flavor-Boss catering, foodtruck-bokning, allergier, priser och vad som ingår i våra paket.',
           'Answers to common questions about Flavor-Boss catering, food truck booking, allergies, prices, and what\'s included in our packages.'
         )}
-        canonical="https://www.flavorboss.se/faq"
+        canonical="https://flavorboss.se/faq"
         jsonLd={jsonLd}
       />
       <main id="main-content">
@@ -86,10 +87,10 @@ const FAQ = () => {
           <div className="absolute bottom-10 left-10 w-56 h-56 bg-accent/15 rounded-full blur-3xl animate-pulse-glow" />
 
           <div className="text-center px-4 relative z-10">
-            <motion.h1 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200 }} className="text-4xl md:text-6xl font-display font-extrabold text-primary-foreground uppercase mb-4">
+            <motion.h1 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200 }} className="text-4xl md:text-6xl font-display font-extrabold text-foreground uppercase mb-4">
               FAQ
             </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-subheading text-secondary">{t('Flavor-Boss Catering & Foodtruck', 'Flavor-Boss Catering & Food Truck')}</motion.p>
+            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-subheading text-foreground">{t('Flavor-Boss Catering & Foodtruck', 'Flavor-Boss Catering & Food Truck')}</motion.p>
           </div>
         </section>
 

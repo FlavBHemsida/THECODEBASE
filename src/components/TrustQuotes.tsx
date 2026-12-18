@@ -8,7 +8,7 @@ interface TrustQuotesProps {
   seed: string;
   /** How many quotes to render (default 2) */
   count?: number;
-  /** Visual variant */
+  /** Accepted for backwards compatibility; both variants render identically. */
   variant?: 'light' | 'dark';
   /** Optional eyebrow / heading shown above the quotes */
   eyebrowSv?: string;
@@ -21,7 +21,6 @@ interface TrustQuotesProps {
 const TrustQuotes = ({
   seed,
   count = 2,
-  variant = 'light',
   eyebrowSv = 'Riktiga recensioner',
   eyebrowEn = 'Real Reviews',
   headingSv,
@@ -31,7 +30,6 @@ const TrustQuotes = ({
   const { t } = useLanguage();
   const items = pickReviews(seed, count);
 
-  const isDark = variant === 'dark';
   // Both variants now use a warm afro-caribbean palette (deep green canvas
   // with orange/pink accents) — never cream/white, which clashes with the brand.
   const cardBase = 'bg-white/5 backdrop-blur-sm border-white/15 text-white';
@@ -52,7 +50,7 @@ const TrustQuotes = ({
         {(eyebrowSv || headingSv) && (
           <div className="text-center mb-8 md:mb-10">
             {eyebrowSv && (
-              <p className="text-subheading text-accent mb-2">{t(eyebrowSv, eyebrowEn)}</p>
+              <p className="text-subheading text-white mb-2">{t(eyebrowSv, eyebrowEn)}</p>
             )}
             {headingSv && (
               <h2 className="text-2xl md:text-4xl font-display font-extrabold text-white">
@@ -86,10 +84,10 @@ const TrustQuotes = ({
                 {t(r.quoteSv, r.quoteEn)}
               </p>
               <footer className="text-xs uppercase tracking-wider font-display font-bold">
-                <span className="text-accent">{r.name}</span>
+                <span className="text-white">{r.name}</span>
                 {r.title && (
-                  <span className="block normal-case tracking-normal mt-1 font-body font-normal text-white/60">
-                    {r.title}
+                  <span className="block normal-case tracking-normal mt-1 font-body font-normal text-white/90">
+                    {t(r.title, r.titleEn ?? r.title)}
                   </span>
                 )}
               </footer>

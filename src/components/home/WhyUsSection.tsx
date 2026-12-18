@@ -22,7 +22,7 @@ const timeline = [
   { year: '2023', sv: 'ALL IN. INGEN VÄG TILLBAKA.',    en: 'ALL IN. NO WAY BACK.' },
   { year: '2024', sv: 'STORMEN FÖRE NÄSTA NIVÅ',       en: 'THE STORM BEFORE THE NEXT LEVEL' },
   { year: '2025', sv: 'EN VÄRLD TAR FORM',              en: 'A WORLD TAKES SHAPE' },
-  { year: '2026', sv: 'EN VÄRLD TAR FORM',              en: 'A WORLD TAKES SHAPE' },
+  { year: '2026', sv: 'NÄSTA KAPITEL HAR REDAN BÖRJAT.', en: 'THE NEXT CHAPTER HAS ALREADY BEGUN.' },
 ];
 
 const palette = ['bg-primary', 'bg-accent', 'bg-surface-green', 'bg-secondary'];

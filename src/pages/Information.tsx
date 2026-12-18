@@ -1,4 +1,3 @@
-import { useEffect, useLayoutEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -7,56 +6,8 @@ import { Button } from '@/components/ui/button';
 import { ChevronRight, MapPin } from 'lucide-react';
 import pinkDividerPattern from '@/assets/pattern-06-pink.webp';
 
-import patternPalm from '@/assets/journey/pattern-palm.png';
-import patternArrow from '@/assets/journey/pattern-arrow.png';
-import patternZigzag from '@/assets/journey/pattern-zigzag.png';
-import patternMask from '@/assets/journey/pattern-mask.webp';
-import patternBurst from '@/assets/journey/pattern-burst.png';
-import patternDancer from '@/assets/journey/pattern-dancer.webp';
-import patternWave1 from '@/assets/journey/pattern-wave1.webp';
-import patternWave2 from '@/assets/journey/pattern-wave2.png';
-import patternNote from '@/assets/journey/pattern-note.webp';
-import patternMusic from '@/assets/journey/pattern-music.webp';
-import patternDancer2 from '@/assets/journey/pattern-dancer2.webp';
-import patternDancer3 from '@/assets/journey/pattern-dancer3.png';
-import patternPalm2 from '@/assets/journey/pattern-palm2.png';
-import patternTribal from '@/assets/journey/pattern-tribal.png';
-import patternZigzag2 from '@/assets/journey/pattern-zigzag2.png';
-import patternPalm3 from '@/assets/journey/pattern-palm3.webp';
-import patternPalm4 from '@/assets/journey/pattern-palm4.png';
-import patternHut from '@/assets/journey/pattern-hut.webp';
-import patternFace from '@/assets/journey/pattern-face.png';
-import patternPalm5 from '@/assets/journey/pattern-palm5.png';
-import patternSun from '@/assets/journey/pattern-sun.png';
-import patternNotes2 from '@/assets/journey/pattern-notes2.png';
-import patternDancer4 from '@/assets/journey/pattern-dancer4.png';
+import FloatingIcons from '@/components/FloatingIcons';
 import TrustQuotes from '@/components/TrustQuotes';
-
-const floatingIcons = [
-  { src: patternPalm, size: 110, x: '6%', y: '18%', delay: 0 },
-  { src: patternArrow, size: 75, x: '85%', y: '12%', delay: 0.5 },
-  { src: patternZigzag, size: 90, x: '14%', y: '72%', delay: 1.2 },
-  { src: patternMask, size: 100, x: '80%', y: '68%', delay: 0.8 },
-  { src: patternBurst, size: 85, x: '92%', y: '42%', delay: 1.5 },
-  { src: patternDancer, size: 120, x: '4%', y: '48%', delay: 0.3 },
-  { src: patternWave1, size: 115, x: '70%', y: '85%', delay: 1.0 },
-  { src: patternWave2, size: 90, x: '32%', y: '8%', delay: 1.8 },
-  { src: patternNote, size: 95, x: '58%', y: '20%', delay: 0.6 },
-  { src: patternMusic, size: 95, x: '40%', y: '82%', delay: 1.3 },
-  { src: patternDancer2, size: 125, x: '24%', y: '38%', delay: 0.4 },
-  { src: patternDancer3, size: 80, x: '66%', y: '55%', delay: 1.1 },
-  { src: patternPalm2, size: 100, x: '48%', y: '90%', delay: 0.7 },
-  { src: patternTribal, size: 90, x: '93%', y: '25%', delay: 1.6 },
-  { src: patternZigzag2, size: 85, x: '20%', y: '60%', delay: 0.9 },
-  { src: patternPalm3, size: 115, x: '76%', y: '35%', delay: 1.4 },
-  { src: patternPalm4, size: 90, x: '12%', y: '30%', delay: 0.2 },
-  { src: patternHut, size: 115, x: '60%', y: '6%', delay: 1.7 },
-  { src: patternFace, size: 80, x: '88%', y: '58%', delay: 0.55 },
-  { src: patternPalm5, size: 100, x: '36%', y: '62%', delay: 1.05 },
-  { src: patternSun, size: 105, x: '50%', y: '45%', delay: 0.85 },
-  { src: patternNotes2, size: 75, x: '82%', y: '88%', delay: 1.35 },
-  { src: patternDancer4, size: 120, x: '44%', y: '24%', delay: 0.15 },
-];
 
 const fadeUp = {
   initial: { opacity: 0, y: 30 },
@@ -67,22 +18,6 @@ const fadeUp = {
 
 const Information = () => {
   const { t } = useLanguage();
-
-  // Always drop the user at the top of the page on mount
-  useLayoutEffect(() => {
-    if ('scrollRestoration' in window.history) {
-      window.history.scrollRestoration = 'manual';
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, []);
-  useEffect(() => {
-    // Re-assert top scroll after layout & animations settle to avoid late shifts
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    const r1 = requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
-    const t1 = setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }), 60);
-    const t2 = setTimeout(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }), 250);
-    return () => { cancelAnimationFrame(r1); clearTimeout(t1); clearTimeout(t2); };
-  }, []);
 
   // Operating-area states for the "Var vi kör" card — rendered as a dotted list
   const operatingAreas = [
@@ -98,7 +33,7 @@ const Information = () => {
           'Vi kör i Malmö, Lund, Ystad, Båstad, Österlen & Köpenhamn. Läs om el-krav, allergier & bokningsinfo för Flavor-Boss.',
           'We operate in Malmö, Lund, Ystad, Båstad, Österlen & Copenhagen. Read about power requirements, allergies & booking info.'
         )}
-        canonical="https://www.flavorboss.se/information"
+        canonical="https://flavorboss.se/information"
       />
       <main id="main-content">
         {/* Hero */}
@@ -123,46 +58,14 @@ const Information = () => {
           <div className="absolute top-20 left-20 w-48 h-48 bg-secondary/20 rounded-full blur-3xl animate-blob" />
           <div className="absolute bottom-10 right-10 w-32 h-32 bg-accent/20 rounded-full blur-2xl animate-float-y" />
 
-          {/* Dancing floating icons (same as Vår Resa landing) */}
-          {floatingIcons.map((icon, i) => (
-            <motion.img
-              key={i}
-              src={icon.src}
-              alt=""
-              className="absolute pointer-events-none select-none"
-              style={{
-                left: icon.x,
-                top: icon.y,
-                width: icon.size,
-                height: icon.size,
-                objectFit: 'contain',
-                opacity: 0.5,
-                filter: 'brightness(1.3) drop-shadow(0 2px 8px rgba(0,0,0,0.1))',
-              }}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{
-                opacity: 0.5,
-                scale: 1,
-                y: [0, -18, 5, -12, 0],
-                x: [0, 10, -8, 12, 0],
-                rotate: [0, 20, -15, 25, -10, 0],
-              }}
-              transition={{
-                opacity: { duration: 0.6, delay: icon.delay },
-                scale: { duration: 0.6, delay: icon.delay },
-                y: { duration: 4 + i * 0.3, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
-                x: { duration: 5 + i * 0.4, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
-                rotate: { duration: 3.5 + i * 0.2, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
-              }}
-            />
-          ))}
+          <FloatingIcons opacity={0.5} shadow={0.1} />
 
           <div className="text-center px-4 relative z-10">
             <motion.h1
               initial={{ opacity: 0, y: 60, scale: 0.85 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.9, ease: [0.25, 1, 0.5, 1] }}
-              className="text-4xl md:text-6xl font-display font-extrabold text-primary-foreground uppercase mb-4"
+              className="text-4xl md:text-6xl font-display font-extrabold text-foreground uppercase mb-4"
             >
               {t('Praktisk Info', 'Practical Info')}
             </motion.h1>
@@ -170,7 +73,7 @@ const Information = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.6 }}
-              className="text-subheading text-primary-foreground/80"
+              className="text-subheading text-foreground"
             >
               {t('Flavor-Boss Catering & Foodtruck Malmö', 'Flavor-Boss Catering & Food Truck Malmö')}
             </motion.p>
@@ -353,7 +256,7 @@ const Information = () => {
               transition={{ delay: 0.15 }}
             >
               <Button variant="hero" size="lg" asChild className="shadow-[0_4px_20px_hsla(22,95%,30%,0.5)]">
-                <Link to="/boka-oss" onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}>{t('Boka Oss', 'Book Us')}</Link>
+                <Link to="/boka-oss">{t('Boka Oss', 'Book Us')}</Link>
               </Button>
             </motion.div>
           </div>

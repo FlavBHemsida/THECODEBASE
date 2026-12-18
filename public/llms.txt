@@ -6,18 +6,22 @@ Flavor-Boss AB serverar jamaicansk och västafrikansk streetfood — jerk chicke
 
 ## Pages
 
-- [Hem](/): Översikt av Flavor-Boss catering, foodtruck och event.
-- [Meny](/meny): Festival- och cateringmeny med signaturrätter, vegetariskt, veganskt och halal.
-- [Cateringpaket](/cateringpaket): Skräddarsydda cateringpaket för bröllop, företag och privatfester.
-- [Upplevelser](/upplevelser): Helhetsupplevelser, foodtruck och eventpaket.
-- [Foodtruck](/foodtruck): Boka foodtrucken till ditt event.
-- [Grill](/grill): Jerk-grill och tillägg.
-- [Pop-up](/pop-up): Pop-up-event och samarbeten.
-- [Boka oss](/boka-oss): Bokningsformulär och kontaktuppgifter.
-- [Information](/information): Praktisk info, leveransområden och el-krav.
-- [Vår resa](/var-resa): Vår historia, milstolpar och utmärkelser.
-- [FAQ](/faq): Svar på vanliga frågor om catering, allergier och bokning.
+- [Hem](https://flavorboss.se/): Översikt av Flavor-Boss catering, foodtruck och event.
+- [Meny](https://flavorboss.se/meny): Festival- och cateringmeny med signaturrätter, vegetariskt, veganskt och halal.
+- [Cateringpaket](https://flavorboss.se/cateringpaket): Skräddarsydda cateringpaket för bröllop, företag och privatfester.
+- [Upplevelser](https://flavorboss.se/upplevelser): Helhetsupplevelser, foodtruck och eventpaket.
+- [Foodtruck](https://flavorboss.se/foodtruck): Boka foodtrucken till ditt event.
+- [Grill](https://flavorboss.se/grill): Jerk-grill och tillägg.
+- [Pop-up](https://flavorboss.se/pop-up): Pop-up-event och samarbeten.
+- [Boka oss](https://flavorboss.se/boka-oss): Bokningsformulär och kontaktuppgifter.
+- [Information](https://flavorboss.se/information): Praktisk info, leveransområden och el-krav.
+- [Vår resa](https://flavorboss.se/var-resa): Vår historia, milstolpar och utmärkelser.
+- [Vårt Äventyr kommer snart](https://flavorboss.se/kommer-snart): Interaktiv resa genom Flavor-Boss historia, lanseras snart.
+- [Om Flavor-Boss](https://flavorboss.se/omFlavorboss): Om Patricia Dianda och Flavor-Boss resa från hemmakök till prisbelönt streetfood.
+- [FAQ](https://flavorboss.se/faq): Svar på vanliga frågor om catering, allergier och bokning.
 
 ## Optional
 
 - Kontakt: info@flavorboss.se · +46 700 66 36 11 · Hantverkaregatan 4, Arlöv, Sverige.
+- [Integritetspolicy](https://flavorboss.se/integritetspolicy)
+- [Cookiepolicy](https://flavorboss.se/cookiepolicy)

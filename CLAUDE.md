@@ -27,7 +27,11 @@ sanity check for anything structural.
 
 ## Layout
 
-- `src/App.tsx` — routes (react-router). All page routes registered here.
+- `src/App.tsx` — routes (react-router). All page routes registered here. Every page
+  except `Index` is loaded with `React.lazy` (wrapped in `Suspense`), and the routes sit
+  inside `ErrorBoundary` (`components/ErrorBoundary.tsx`) so a crashing page shows a
+  fallback instead of a blank screen. `scripts/prerender-routes.mjs` (postbuild) reads the
+  routes from `App.tsx`; a new route needs an entry in `scripts/route-meta.mjs`.
 - `src/pages/*` — one component per route (`Index`, `Meny`, `VarResa`, etc.).
 - `src/components/*` — shared components; `components/home/*` are homepage sections,
   `components/journey/*` are the "Vårt Äventyr" timeline, `components/ui/*` is shadcn.
@@ -58,6 +62,14 @@ headings, `--font-body` (DM Sans) for body.
 ### The "Vårt Äventyr" journey timeline
 This is the most involved feature and the one most often edited.
 
+- **Currently hidden:** every "Vårt Äventyr" link on the site (nav, footer, homepage
+  sections) goes to `/kommer-snart` (`pages/KommerSnart.tsx`, a plain coming-soon page).
+  The target is one constant, `COMING_SOON_PATH`, in `lib/adventureLaunch.ts`; the
+  `useAdventurePath()` hook there decides where links go (it currently always returns
+  `/kommer-snart`; the date-based `isAdventureLive()` switch is not used). `/aventyr-snart` redirects to
+  `/kommer-snart`. The journey itself is still reachable by typing `/var-resa` (or
+  `/vart-aventyr`, which redirects there). `pages/AventyrSnart.tsx` is the old countdown
+  page and is not routed. To launch: make `useAdventurePath` return `/var-resa`.
 - Route `/var-resa` → `pages/VarResa.tsx` has three steps: `landing` (AdventureGate)
   → `intro` → `journey`. Navbar and Footer are hidden on this route (see the
   `Conditional*` wrappers in `App.tsx`).
@@ -83,6 +95,13 @@ The homepage "Vårt Äventyr — Priser & Utmärkelser" strip in
 year's title changes in `TimelineJourney.tsx`, **update the matching entry in
 `WhyUsSection.tsx` too** so they stay consistent.
 
+### Browser storage and form sends
+- Never call `localStorage`/`sessionStorage` directly. Use `safeGet`/`safeSet` from
+  `lib/safeStorage.ts`: when a browser blocks storage (private mode, cookies blocked),
+  touching it throws and blanks the whole site.
+- Send forms with `postJson` from `lib/postJson.ts`. It throws on a server error status
+  as well as on a network failure, so show an error and keep the user's input on failure.
+
 ## Entry gate / music
 `components/SiteEntryGate.tsx` shows a "Follow The Adventure" gate on first arrival
 (gates music autoplay). It is intentionally skipped on `/var-resa`, which has its own
@@ -93,3 +112,11 @@ Deployment is **GitHub Pages via `.github/workflows/deploy.yml`, triggered on pu
 `master`**. Nothing goes live until the commit reaches `origin/master`. Local commits
 (including ones made via GitHub Desktop that weren't actually pushed) will not deploy.
 `public/CNAME` = `flavorboss.se`.
+
+**Routes and Google:** GitHub Pages has no server routing, so `npm run build` runs
+`scripts/prerender-routes.mjs` (npm `postbuild`). It reads the routes from `src/App.tsx`
+and writes `dist/<route>.html` for each, with that page's own canonical/og:url, so deep
+links answer with status 200 instead of 404. A new `<Route path="/x" ...>` is picked up
+automatically. Canonical addresses use the apex host `https://flavorboss.se` (no `www`),
+matching `CNAME`, `index.html` and `public/sitemap.xml`. `public/sitemap.xml` is edited by
+hand.

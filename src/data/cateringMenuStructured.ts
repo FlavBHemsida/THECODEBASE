@@ -66,7 +66,7 @@ export const cateringSections: SectionData[] = [
         ],
         servedWithLabel: { sv: 'I boxen ingår', en: 'In the box' },
         servedWith: [
-          { sv: 'Våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté (2st)', en: 'Våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté (2st)' },
+          { sv: 'Våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté (2st)', en: 'Our Sweetfood Champion-winning Congolese donuts Mikaté (2st)' },
           { sv: 'Boss Garlic Sauce', en: 'Boss Garlic Sauce' },
           { sv: 'Flavor-Heat Dancing Hot Sauce', en: 'Flavor-Heat Dancing Hot Sauce' },
         ],
@@ -90,7 +90,7 @@ export const cateringSections: SectionData[] = [
           en: 'Grilled cinnamon-scented Jamaican Fusioned Jerk Chicken and Jerk Cauliflower (vegan/vegetarian). Served with Samosa — crispy West African pastry with vegetarian/meat filling, Boss Garlic Sauce, grilled corn in garlic oil, Flavorheat homemade hot sauce, and our award-winning Congolese addictive sweet donuts "Mikaté".',
         },
         heroLabel: { sv: 'Snack Box', en: 'Snack Box' },
-        servedWithLabel: { sv: 'I boken ingår', en: 'In the box' },
+        servedWithLabel: { sv: 'I boxen ingår', en: 'In the box' },
         hero: [
           { sv: 'Grillad Jamaican Fusion Jerk Chicken', en: 'Grilled Jamaican Fusion Jerk Chicken' },
           { sv: 'Jerk Cauliflower (Vegan)', en: 'Jerk Cauliflower (Vegan)' },
@@ -98,7 +98,7 @@ export const cateringSections: SectionData[] = [
         ],
         servedWith: [
           { sv: 'Grillad Majs i vitlöksolja', en: 'Grilled Corn in garlic oil' },
-          { sv: 'Våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté (2st)', en: 'Våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté (2st)' },
+          { sv: 'Våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté (2st)', en: 'Our Sweetfood Champion-winning Congolese donuts Mikaté (2st)' },
           { sv: 'Boss Garlic Sauce', en: 'Boss Garlic Sauce' },
           { sv: 'Flavor-Heat Dancing Hot Sauce', en: 'Flavor-Heat Dancing Hot Sauce' },
         ],

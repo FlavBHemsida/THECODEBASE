@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Instagram, Facebook, Linkedin, CalendarHeart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -224,17 +224,28 @@ const YearPage = ({
     hasTransition ? 'timeline' : 'year-drop'
   );
 
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
   useEffect(() => {
     setPhase(hasTransition ? 'timeline' : 'year-drop');
-    const timers: ReturnType<typeof setTimeout>[] = [];
+    const timers = timersRef.current;
     if (hasTransition) {
       timers.push(setTimeout(() => setPhase('year-drop'), 2600));
       timers.push(setTimeout(() => setPhase('content'), 2600 + 2800));
     } else {
       timers.push(setTimeout(() => setPhase('content'), 2800));
     }
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+    };
   }, [year, hasTransition]);
+
+  const skipIntro = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current.length = 0;
+    setPhase('content');
+  };
 
   const bgGradient = gradient || 'linear-gradient(135deg, #ffae30, #ff612b, #ffae30, #ff612b)';
   const patternSrc = patternMap[pattern];
@@ -445,6 +456,17 @@ const YearPage = ({
         )}
       </AnimatePresence>
 
+      {/* Skip the timeline / year-drop intro phases */}
+      {phase !== 'content' && (
+        <button
+          type="button"
+          onClick={skipIntro}
+          className="fixed bottom-5 left-5 z-[60] px-4 py-2 rounded-full bg-white/15 backdrop-blur-md text-white font-display font-bold uppercase tracking-wider text-xs border border-white/30 hover:bg-white/25 transition-all"
+        >
+          {t('Hoppa över', 'Skip')}
+        </button>
+      )}
+
       {/* Phase 0: Timeline transition */}
       <AnimatePresence>
         {phase === 'timeline' && hasTransition && (
@@ -486,12 +508,14 @@ const YearPage = ({
       <AnimatePresence>
         {phase === 'content' && (
           <motion.div
+            data-journey-content="true"
             className="absolute inset-0 z-10 overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            <div className={`min-h-full w-full px-4 pt-24 pb-32 md:px-12 lg:px-20 md:pt-16 md:pb-28 flex flex-col ${centerVertically ? 'justify-center' : ''}`}>
+            <h1 className="sr-only">{title ? `${year} — ${title}` : year}</h1>
+            <div className={`min-h-full w-full px-4 pt-24 ${isFinale ? 'pb-80 md:pb-72' : 'pb-32 md:pb-28'} md:px-12 lg:px-20 md:pt-16 flex flex-col ${centerVertically ? 'justify-center' : ''}`}>
               <ContentLayout
                 layout={effectiveLayout}
                 title={title}
@@ -593,10 +617,12 @@ const YearPage = ({
 
             {onNext && !inlineNext && (
               <>
-                {/* Bottom pulsing Next CTA — kept consistent across years */}
+                {/* Bottom pulsing Next CTA — kept consistent across years. Centred by a
+                    flex wrapper (no transform) so animations/reduced-motion can't shift it. */}
+                <div className="fixed left-0 right-0 bottom-5 md:bottom-6 z-40 flex justify-center pointer-events-none">
                 <motion.button
                   onClick={onNext}
-                  className="fixed left-1/2 -translate-x-1/2 bottom-5 md:bottom-6 z-40 px-7 py-3 md:px-9 md:py-3.5 font-display font-extrabold uppercase tracking-wider text-white text-base md:text-lg flex items-center gap-2"
+                  className="pointer-events-auto px-7 py-3 md:px-9 md:py-3.5 font-display font-extrabold uppercase tracking-wider text-white text-base md:text-lg flex items-center gap-2"
                   style={{
                     background: 'linear-gradient(135deg, #ff612b, #ffae30)',
                     borderRadius: '2rem 1rem 2rem 1rem',
@@ -609,6 +635,7 @@ const YearPage = ({
                   {t('Nästa', 'Next')}
                   <ChevronRight className="w-5 h-5" />
                 </motion.button>
+                </div>
               </>
             )}
           </motion.div>
@@ -622,8 +649,8 @@ const YearPage = ({
           100% { background-position: 0% 50%; }
         }
         @keyframes ctaPulse {
-          0%, 100% { box-shadow: 0 0 25px rgba(255,238,0,0.55), 0 0 55px rgba(255,97,43,0.55), 0 12px 40px rgba(255,97,43,0.55); transform: translate(-50%, 0) scale(1); }
-          50% { box-shadow: 0 0 50px rgba(255,238,0,0.95), 0 0 100px rgba(255,97,43,0.85), 0 14px 50px rgba(255,97,43,0.85); transform: translate(-50%, 0) scale(1.04); }
+          0%, 100% { box-shadow: 0 0 25px rgba(255,238,0,0.55), 0 0 55px rgba(255,97,43,0.55), 0 12px 40px rgba(255,97,43,0.55); transform: scale(1); }
+          50% { box-shadow: 0 0 50px rgba(255,238,0,0.95), 0 0 100px rgba(255,97,43,0.85), 0 14px 50px rgba(255,97,43,0.85); transform: scale(1.04); }
         }
       `}</style>
     </motion.div>

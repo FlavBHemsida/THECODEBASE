@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import NewsletterForm from '@/components/NewsletterForm';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import SEOHead from '@/components/SEOHead';
 import {
@@ -110,32 +111,9 @@ import uppDj3 from '@/assets/upp-dj-3.webp';
 import TrustQuotes from '@/components/TrustQuotes';
 import CateringExtras from '@/components/CateringExtras';
 
-const carouselPlaceholder = '/placeholder.svg';
-
-const NEWSLETTER_WEBHOOK_URL = 'https://meggamind.app.n8n.cloud/webhook/Nyhetsbrev';
 
 const NewsletterSignup = ({ t }: { t: (sv: string, en: string) => string }) => {
   const [checked, setChecked] = useState(false);
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setStatus('sending');
-    try {
-      const res = await fetch(NEWSLETTER_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), source: 'Lunch Popup', timestamp: new Date().toISOString() }),
-      });
-      if (!res.ok) throw new Error('Request failed');
-      setStatus('success');
-      setEmail('');
-    } catch {
-      setStatus('error');
-    }
-  };
 
   return (
     <div className="mt-4">
@@ -151,29 +129,14 @@ const NewsletterSignup = ({ t }: { t: (sv: string, en: string) => string }) => {
         </span>
       </label>
       {checked && (
-        <form onSubmit={handleSubmit} className="mt-3 flex flex-col sm:flex-row gap-2 max-w-md">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('Din e-postadress', 'Your email address')}
-            className="flex-1 px-3 py-2 rounded-lg bg-white/10 border border-white/25 text-sm placeholder:text-current/60 focus:outline-none focus:border-white/60"
+        <div className="mt-3 max-w-md">
+          <NewsletterForm
+            source="Lunch Popup"
+            formClassName="flex flex-col sm:flex-row gap-2"
+            inputClassName="flex-1 px-3 py-2 rounded-lg bg-white/10 border border-white/25 text-sm placeholder:text-current/60 focus:outline-none focus:border-white/60"
+            buttonClassName="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-xs md:text-sm font-bold uppercase tracking-wider transition disabled:opacity-50"
           />
-          <button
-            type="submit"
-            disabled={status === 'sending'}
-            className="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-xs md:text-sm font-bold uppercase tracking-wider transition disabled:opacity-50"
-          >
-            {status === 'sending' ? t('Skickar...', 'Sending...') : t('Prenumerera', 'Subscribe')}
-          </button>
-        </form>
-      )}
-      {status === 'success' && (
-        <p className="mt-2 text-xs md:text-sm opacity-85">{t('Tack! Du är nu prenumerant.', 'Thanks! You are now subscribed.')}</p>
-      )}
-      {status === 'error' && (
-        <p className="mt-2 text-xs md:text-sm opacity-85">{t('Något gick fel. Försök igen.', 'Something went wrong. Please try again.')}</p>
+        </div>
       )}
     </div>
   );
@@ -295,20 +258,6 @@ const fadeUp = {
   transition: { duration: 0.55, ease: [0.25, 1, 0.5, 1] as const },
 };
 
-const sharedCategoryIds = ['packages', 'experiences', 'decoration', 'entertainment', 'staff', 'logistics'];
-
-type BasketItem = {
-  id: string;
-  title: string;
-  cost: number;
-};
-
-type CateringItemRecord = {
-  item_name: string;
-  display_name: string;
-  cost: number;
-};
-
 const SharedImageAlbum = ({ images, alt }: { images: string[]; alt: string }) => {
   const [current, setCurrent] = useState(0);
 
@@ -328,8 +277,8 @@ const SharedImageAlbum = ({ images, alt }: { images: string[]; alt: string }) =>
           src={src}
           alt={alt}
           loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[2500ms] ease-in-out"
-          style={{ opacity: index === current ? 1 : 0 }}
+          className="absolute inset-0 w-full h-full object-cover transition-opacity ease-in-out"
+          style={{ opacity: index === current ? 1 : 0, transitionDuration: "2500ms" }}
         />
       ))}
     </div>
@@ -399,7 +348,7 @@ const sections: Section[] = [
     items: [
       {
         titleSv: 'FLAVOR BOX - VÅR MEST POPULÄRA MENY',
-        titleEn: 'FLAVOR BOX - VÅR MEST POPULÄRA MENY',
+        titleEn: 'FLAVOR BOX - OUR MOST POPULAR MENU',
         descSv:
           'Vår prisbelönta signaturbox och fyrfaldiga vinnare av Streetfood-SM. Grillad Jamaican Fusion Jerk Chicken och Jerk Cauliflower (Veg/Vegan), serverad med Jollof Rice, krispig västafrikansk samosa, coleslaw, grillad majs med vitlöksolja, Boss Garlic Sauce, Flavor-Heat Dancing Hot Sauce och våra Sweetfood Champion-vinnande kongolesiska donuts Mikaté. Perfekt för både stora och små event.',
         descEn:
@@ -547,7 +496,7 @@ const sections: Section[] = [
         descSv:
           'En komplett Afro-Karibisk helhetsupplevelse för 15 personer – perfekt för hemmamiddagar, mindre tillställningar och födelsedagar. Inkluderar Flavor Box, light dekoration med bordsljus, dukar och växter, engångsartiklar samt uppställning på plats. Fri frakt inom Malmö/Burlöv ingår.',
         descEn:
-          'The full Flavor-Boss experience brought directly to your home, office or venue. Includes the Flavor Box menu plus light Afro-Caribbean decoration — candles, tablecloths, plants and disposables, all set up and presented on-site. Perfect for smaller gatherings, dinner parties and birthdays.',
+          'The full Flavor-Boss experience brought directly to your home, office or venue. Includes the Flavor Box menu plus light Afro-Caribbean decoration — candles, tablecloths, plants and disposables, all set up and presented on-site. Perfect for smaller gatherings, dinner parties and birthdays. Serves 15 people. Free delivery within Malmö/Burlöv included.',
         downloadUrl: srcLightCatering,
         downloadName: 'Flavor-Boss-Light-Catering-Experience.png',
       },
@@ -557,7 +506,7 @@ const sections: Section[] = [
         descSv:
           'Den ultimata takterrass- eller trädgårdsfesten. Vår grillmaster levererar kaneldoftande Jamaican Fusioned Jerk direkt från en rykande grill med egen personal och alla tillbehör. Tre timmars service varav upp till 1,5h aktiv grillning. Passar sällskap från 13 personer och uppåt.',
         descEn:
-          'Imagine the ultimate rooftop or garden party. Our grill master arrives with the smoky, aromatic scent of Jamaican fusioned jerk and serves hot, fresh food with a warm smile. Works on our own colorful grill or yours. Includes staff, all accessories and delivery.',
+          'Imagine the ultimate rooftop or garden party. Our grill master arrives with the smoky, aromatic scent of Jamaican fusioned jerk and serves hot, fresh food with a warm smile. Works on our own colorful grill or yours. Includes staff, all accessories and delivery. Three hours of service, up to 1.5 hours of active grilling. Suited for groups of 13 people and up.',
         image: grill1,
         downloadUrl: srcGrill,
         downloadName: 'Flavor-Boss-Grill-Upplevelse.png',
@@ -630,7 +579,7 @@ const sections: Section[] = [
         descSv:
           'En showstopper som lyfter hela stämningen. Vår färgsprakande bartruck serverar öl, vin, Flavor-Booze cocktails och mocktails tillsammans med Afro-Karibiska streetbites. Finns som Truck Experience eller Bar Experience utan truck. Vi hanterar alkoholtillstånd. Minimum 50 personer per event.',
         descEn:
-          'A full bar and snacks experience on wheels. Lager, IPA, wine, exotic cocktails and non-alcoholic options. Pair the bar with Samosa Snack Packs, Sweet Flavors Mikaté or a warming Peppeh Soup for the perfect late-night kick. Available as a full bartruck experience or as a bar setup without the truck. Ideal for corporate events and private parties. Requires advance booking due to serving permits.',
+          'A full bar and snacks experience on wheels. Lager, IPA, wine, exotic cocktails and non-alcoholic options. Pair the bar with Samosa Snack Packs, Sweet Flavors Mikaté or a warming Peppeh Soup for the perfect late-night kick. Available as a full bartruck experience or as a bar setup without the truck. Ideal for corporate events and private parties. Requires advance booking due to serving permits. Minimum 50 guests per event.',
         downloadUrl: srcBoozeTruck,
         downloadName: 'Flavor-Boss-Booze-Truck.png',
         brochureUrl: brochureBoozeTruck,
@@ -691,11 +640,12 @@ const buildSteps = [
 
 const Upplevelser = () => {
   const { t } = useLanguage();
+  const { hash } = useLocation();
 
   useEffect(() => {
-    if (window.location.hash) {
+    if (hash) {
       // Defer to allow sections to mount
-      const id = window.location.hash.slice(1);
+      const id = hash.slice(1);
       requestAnimationFrame(() => {
         const el = document.getElementById(id);
         if (el) {
@@ -708,7 +658,7 @@ const Upplevelser = () => {
     } else {
       window.scrollTo(0, 0);
     }
-  }, []);
+  }, [hash]);
 
   return (
     <>
@@ -721,7 +671,7 @@ const Upplevelser = () => {
           'Bygg din kompletta afro-karibiska eventupplevelse — menyer, catering, foodtruck, grill, dekoration, bar och DJ. Allt på ett ställe.',
           'Build your complete Afro-Caribbean event experience — menus, catering, food truck, grill, decoration, bar and DJ. All in one place.'
         )}
-        canonical="https://www.flavorboss.se/upplevelser"
+        canonical="https://flavorboss.se/upplevelser"
       />
 
       <div className="relative min-h-screen overflow-hidden">
@@ -1236,9 +1186,9 @@ const Upplevelser = () => {
                       <p className="font-display font-extrabold uppercase tracking-tight text-base md:text-lg leading-snug">
                         {t(step.sv, step.en)}
                       </p>
-                      {(step as any).subSv && (
+                      {(step as { subSv?: string; subEn?: string }).subSv && (
                         <p className="mt-1.5 text-sm md:text-base text-white/80 leading-relaxed">
-                          {t((step as any).subSv, (step as any).subEn)}
+                          {t((step as { subSv?: string; subEn?: string }).subSv ?? "", (step as { subSv?: string; subEn?: string }).subEn ?? "")}
                         </p>
                       )}
                     </div>

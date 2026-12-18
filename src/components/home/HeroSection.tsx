@@ -66,7 +66,7 @@ const HeroSection = () => {
           transition={{ delay: 0.5, duration: 0.5 }}
           className="text-primary-foreground/80 text-base md:text-xl font-body mb-8 md:mb-10 tracking-widest"
         >
-          Catering / Foodtruck / Event
+          {t('Catering / Foodtruck / Event', 'Catering / Food Truck / Event')}
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import SEOHead from '@/components/SEOHead';
-import TimelineJourney from '@/components/journey/TimelineJourney';
+import TimelineJourney, { JOURNEY_YEARS } from '@/components/journey/TimelineJourney';
+import { validYearParam } from '@/lib/journeyNav';
 import InstagramFeed from '@/components/home/InstagramFeed';
 import AdventureGate from '@/components/AdventureGate';
 
@@ -59,9 +60,26 @@ const floatingIcons = [
 
 const VarResa = () => {
   const { t } = useLanguage();
-  const [searchParams] = useSearchParams();
-  const initialYear = searchParams.get('year') ?? undefined;
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Only a valid year skips the gate/intro; an invalid ?year= is ignored.
+  const initialYear = validYearParam(JOURNEY_YEARS, searchParams.get('year'));
   const [step, setStep] = useState<'landing' | 'intro' | 'journey'>(initialYear ? 'journey' : 'landing');
+
+  // Reflect the current slide in the URL so a reload keeps the place.
+  const handleYearChange = useCallback(
+    (year: string) => {
+      setSearchParams(
+        (prev) => {
+          if (prev.get('year') === year) return prev;
+          const next = new URLSearchParams(prev);
+          next.set('year', year);
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   return (
     <>
@@ -71,7 +89,7 @@ const VarResa = () => {
           'Följ med Flavor-Boss äventyr från 2016 till idag.',
           'Follow the Flavor-Boss adventure from 2016 to today.'
         )}
-        canonical="https://www.flavorboss.se/var-resa"
+        canonical="https://flavorboss.se/var-resa"
       />
       <main id="main-content" className="min-h-screen">
         <AnimatePresence mode="wait">
@@ -183,7 +201,7 @@ const VarResa = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5 }}
             >
-              <TimelineJourney initialYear={initialYear} />
+              <TimelineJourney initialYear={initialYear} onYearChange={handleYearChange} />
             </motion.div>
           )}
         </AnimatePresence>

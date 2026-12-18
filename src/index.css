@@ -1,24 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@font-face {
-  font-family: 'Kurri Island';
-  src: url('/__l5e/assets-v1/aec64d1e-4498-41b5-a450-06a6a4271be2/KurriIslandItaPERSONAL-Black.ttf') format('truetype');
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Bungee';
-  src: url('/__l5e/assets-v1/9913dcac-0379-46d2-89bc-ecf1a7a28f11/Bungee-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: 'Kurri Island Caps';
@@ -336,3 +318,13 @@
   animation: marquee-scroll 45s linear infinite;
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}

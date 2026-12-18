@@ -1,6 +1,7 @@
 export type Review = {
   name: string;
   title?: string;
+  titleEn?: string;
   quoteSv: string;
   quoteEn: string;
 };
@@ -9,6 +10,7 @@ export const reviews: Review[] = [
   {
     name: "Anna Stening Frost",
     title: "Näringslivssamordnare på Burlövs kommun",
+    titleEn: "Business Coordinator at Burlöv Municipality",
     quoteSv:
       "Tack för bra samarbete med catering till en näringslivskväll i Burlöv! Vi fick en färgstark och smakrik helhetsupplevelse! Lätt och tydligt samarbete och vi kan rekommendera Patricia och Flavor-Boss!",
     quoteEn:
@@ -32,6 +34,7 @@ export const reviews: Review[] = [
   {
     name: "Malin Winberg",
     title: "Professionell moderator & programledare — Topp 100 Sveriges populäraste föreläsare 2023–2025",
+    titleEn: "Professional moderator & host — Top 100 most popular speakers in Sweden 2023–2025",
     quoteSv:
       "Jag kan varmt rekommendera Patricia för sin goda mat och energi som sprider sig till alla runt omkring! One of a kind!",
     quoteEn:
@@ -40,6 +43,7 @@ export const reviews: Review[] = [
   {
     name: "Henrik Ahlgren",
     title: "Utbildningsledare UX Designer & Mjukvarutestare, EC Utbildning",
+    titleEn: "Education Manager, UX Designer & Software Tester, EC Utbildning",
     quoteSv:
       "Patricia har jag anlitat ett antal gånger till mina examensklasser på EC Utbildning. Alla studerande har verkligen uppskattat den goda maten, samtalen och skratten på deras högtidsdag. Allt med grund i fantastisk och väldoftande underbar mat från Patricia. Jag kommer fortsätta samarbeta med henne och rekommenderar verkligen alla som vill ha en grymt bra upplevelse att anlita henne! Heja dig Patricia!",
     quoteEn:
@@ -48,12 +52,14 @@ export const reviews: Review[] = [
   {
     name: "Emil Nilsson",
     title: "Projektchef på Riksbyggen",
+    titleEn: "Project Manager at Riksbyggen",
     quoteSv: "Som en sol rullar Patricia in med sin foodtruck och levererar god mat och skön stämning.",
     quoteEn: "Like a ray of sunshine, Patricia rolls in with her food truck and delivers great food and a wonderful vibe.",
   },
   {
     name: "Linda Mojsovski",
     title: "Projekt- & miljösamordnare på HSB Nordvästra Skåne",
+    titleEn: "Project & Environmental Coordinator at HSB Nordvästra Skåne",
     quoteSv:
       "Vi anlitade Patricia till en personallunch och vilken grym lunch det blev! Finns nästan inte ord att beskriva vilken fantastisk mat det var och vilken energi och glädje Patricia sprider! En lunch det kommer pratas om länge.",
     quoteEn:
@@ -62,6 +68,7 @@ export const reviews: Review[] = [
   {
     name: "Malin Gyllin",
     title: "HR-konsult, Stand By You",
+    titleEn: "HR Consultant, Stand By You",
     quoteSv:
       "Träffade Patricia i samband med Maxa Malmö och fick då tillfälle att smaka på den buffé hon dukat upp åt oss. Jag var tvungen att ta både två och tre gånger. Så gott! Har du inte testat — gör det! Du kommer som jag att älska maten och smakerna. Dessutom sprider Patricia glädje och energi var hon än kommer. Önskar henne all lycka framöver med sitt företagande.",
     quoteEn:
@@ -70,6 +77,7 @@ export const reviews: Review[] = [
   {
     name: "Felix Lidforsen",
     title: "Rekrytering, Försvarsmakten",
+    titleEn: "Recruitment, Swedish Armed Forces",
     quoteSv:
       "Jag bad Patricia ordna både catering och dekoration för en företagsaktivitet. Detta gjorde hon med bravur, maten var enormt uppskattad och hennes personlighet samt värdskap förgyllde upplevelsen ytterligare! Jag kan inte nog rekommendera Flavor-Boss för alla sällskap som ser värdet i en konceptuell smakupplevelse.",
     quoteEn:
@@ -78,6 +86,7 @@ export const reviews: Review[] = [
   {
     name: "Ardiana Ademi",
     title: "Projektchef, Skanska Hus Syd",
+    titleEn: "Project Manager, Skanska Hus Syd",
     quoteSv: "Fantastisk service och grym mat! Vi på arbetsplatsen var supernöjda! Rekommenderar varmt!!",
     quoteEn: "Fantastic service and amazing food! Everyone at the workplace was super happy! Highly recommended!",
   },
@@ -92,6 +101,7 @@ export const reviews: Review[] = [
   {
     name: "Martin Brolin",
     title: "MB Media / Regionchef HKM Publishing",
+    titleEn: "MB Media / Regional Manager HKM Publishing",
     quoteSv:
       "Jag har haft glädjen att träffa Patricia och smaka på den afro-karibiska upplevelsen — det borde du också göra. Jag hade med Flavor-Boss på ett event med tidningen Nöjesguiden som hölls på Folk Mat & Möten i Malmö, det var lyckat och smidigt, våra gäster uppskattade smakupplevelserna och det proffsiga bemötandet från Patricia och hennes personal. När vi gör något liknande kommer Flavor-Boss vara ett självklart top of mind för oss.",
     quoteEn:
@@ -100,6 +110,7 @@ export const reviews: Review[] = [
   {
     name: "Peter Öhrbom",
     title: "Hjälper företag och ledare att skapa snabb, lönsam tillväxt",
+    titleEn: "Helps companies and leaders create fast, profitable growth",
     quoteSv:
       "Kan verkligen rekommendera Patricia och hennes mat. Sprudlande personlighet och bra på kundrelationer kombinerat med vällagad och välsmakande mat gör det enkelt att rekommendera henne.",
     quoteEn:
@@ -114,12 +125,14 @@ export const reviews: Review[] = [
   {
     name: "Jan-Erik Bengtsson",
     title: "Rådgivare",
+    titleEn: "Advisor",
     quoteSv: "Med glimten i ögat bjuder Patricia på god och sund mat. Du måste prova!",
     quoteEn: "With a twinkle in her eye Patricia serves up tasty and wholesome food. You have to try it!",
   },
   {
     name: "Maria Mersmak Liljegren",
     title: "Operativ chef och grundare av Affärsnätverket Mersmak",
+    titleEn: "Operations Manager and founder of the business network Mersmak",
     quoteSv:
       "Vi valde catering av underbara Patricia till dotterns student. Resumé: alla sa att det var den godaste maten de fått på en student, och var glada att få karibisk buffé som var supergod istället för torr kyckling och potatissallad. Fem av fem på den och tio av tio till Patricia med sitt goa skratt.",
     quoteEn:
@@ -128,6 +141,7 @@ export const reviews: Review[] = [
   {
     name: "Martin Bach",
     title: "HR-specialist, sommelier & personlig tränare",
+    titleEn: "HR Specialist, sommelier & personal trainer",
     quoteSv:
       "Jag kan varmt rekommendera Patricias mat. Goda smaker som verkligen ger en guldkant på ditt event. Själv fick jag hjälp med maten då jag höll en ölprovning.",
     quoteEn:

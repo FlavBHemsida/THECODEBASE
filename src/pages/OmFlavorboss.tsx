@@ -13,7 +13,7 @@ const OmFlavorboss = () => {
           'Om Flavor-Boss — Patricia Dianda "Flavor-Boss Trich" och den afro-karibiska resan från hemmakök i Malmö till prisbelönt streetfood.',
           'About Flavor-Boss — Patricia Dianda "Flavor-Boss Trich" and the Afro-Caribbean journey from a Malmö home kitchen to award-winning streetfood.'
         )}
-        canonical="https://www.flavorboss.se/omFlavorboss"
+        canonical="https://flavorboss.se/omFlavorboss"
       />
 
       {/*
@@ -26,6 +26,7 @@ const OmFlavorboss = () => {
         id="main-content"
         className="flex min-h-[100svh] flex-col pt-[72px] [&>section]:flex-1 [&>section]:grid [&>section]:content-center"
       >
+        <h1 className="sr-only">{t('Om Flavor-Boss', 'About Flavor-Boss')}</h1>
         <AboutSection />
       </main>
     </>

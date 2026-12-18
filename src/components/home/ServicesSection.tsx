@@ -36,10 +36,12 @@ const ImageAlbum = ({ images, alt }: { images: string[]; alt: string }) => {
         <img
           key={i}
           src={src}
-          alt={alt}
+          alt={i === current ? alt : ''}
+          aria-hidden={i === current ? undefined : true}
           loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[2500ms] ease-in-out"
-          style={{ opacity: i === current ? 1 : 0 }}
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover transition-opacity ease-in-out"
+          style={{ opacity: i === current ? 1 : 0, transitionDuration: '2500ms' }}
         />
       ))}
     </div>
