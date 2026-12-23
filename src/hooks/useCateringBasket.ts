@@ -173,7 +173,7 @@ export const isOfferFormValid = (form: OfferForm) => {
   return !!(f.name && f.email && f.date && f.eventType) && isValidGuestCount(f.guests);
 };
 
-export const OFFER_WEBHOOK_URL = 'https://meggamind.app.n8n.cloud/webhook/MenyCatering';
+export const OFFER_WEBHOOK_URL = 'https://korpera.app.n8n.cloud/webhook/MenyCatering';
 
 // Sends the basket as an offer request. Returns 'invalid' (nothing sent) when
 // the basket is empty or under the minimum, 'sent' once the server accepted it

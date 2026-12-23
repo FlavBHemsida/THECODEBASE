@@ -89,7 +89,7 @@ const BokaOss = () => {
         menus,
         extras: extrasChosen,
       };
-      await postJson('https://meggamind.app.n8n.cloud/webhook/CateringBokaOss', payload);
+      await postJson('https://korpera.app.n8n.cloud/webhook/CateringBokaOss', payload);
       requestIdRef.current = null;
       setSent(true);
       setForm({ name: '', email: '', phone: '', address: '', date: '', maxGuests: '', minGuests: '', eventType: '', specialDiet: '', deliveryMethod: '', message: '' });
