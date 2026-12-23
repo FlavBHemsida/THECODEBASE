@@ -959,7 +959,7 @@ const Meny = () => {
   const renderJerkWrapShowcase = (badgeText: string, expandKey: string) => {
     const isOpen = !!expandedCards[expandKey];
     const desc = t(
-      'Grillad kaneldoftande Jamaican jerk chicken eller jerk cauliflower, grillad majs i vitlöksolja och coleslaw serveras i bröd tillsammans med Beroendeframkallande kongolesiska donuts "Mikate", Boss Garlic Sauce & FlavorHeat Dancing Hot Sauce',
+      'Grillad kaneldoftande Jamaican jerk chicken eller jerk cauliflower, grillad majs i vitlöksolja och coleslaw serveras i bröd tillsammans med Beroendeframkallande kongolesiska donuts "Mikate", Boss Garlic Sauce & FlavorHeat Dancing Hot Sauce.',
       'Served with our Champion congolese donuts "Mikate" (2 pcs), coleslaw, grilled corn in garlic oil, wrapped in bread & our signature sauces.'
     );
     const items = [
