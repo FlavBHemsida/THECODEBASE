@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { postJson } from '@/lib/postJson';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-export const NEWSLETTER_WEBHOOK_URL = 'https://korpera.app.n8n.cloud/webhook/Nyhetsbrev';
+export const NEWSLETTER_WEBHOOK_URL = 'https://flavorboss.app.n8n.cloud/webhook/Nyhetsbrev';
 
 interface NewsletterFormProps {
   source: string;
